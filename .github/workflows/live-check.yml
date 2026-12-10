@@ -1,0 +1,29 @@
+name: Live site check
+
+on:
+  workflow_run:
+    workflows: ['Build and deploy to GitHub Pages']
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  check:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.49.1 && python -m playwright install --with-deps chromium
+      - name: Wait for GitHub Pages to publish the new build
+        run: sleep 120
+      - name: Run end-to-end checks against the live site
+        run: python tools/qa/site_check.py https://harshadinfodev.github.io/SBS-Projects-Website
+        env:
+          QA_OUT: qa-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-site-screenshots
+          path: qa-output
