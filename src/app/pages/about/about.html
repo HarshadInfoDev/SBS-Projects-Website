@@ -1,0 +1,56 @@
+<app-page-hero title="About SBS Projects" crumb="About us" [image]="media.bannerAbout" />
+
+<section class="container section split" aria-labelledby="story-title">
+  <div class="stack" appReveal>
+    <span class="eyebrow">Our story</span>
+    <h2 class="h2" id="story-title">Interiors, furniture and turnkey projects — <em>delivered as one.</em></h2>
+    <p class="lead">{{ site.about }}</p>
+    <p class="lead">{{ about.founderStory }}</p>
+    <dl class="stats">
+      <div><dt>Projects delivered</dt><dd>{{ site.stats.projects }}</dd></div>
+      <div><dt>Years experience</dt><dd>{{ site.stats.years }}</dd></div>
+      <div><dt>In-house factory</dt><dd>1</dd></div>
+    </dl>
+  </div>
+  <div class="mosaic" appReveal>
+    <div class="mosaic__tall zoom"><app-picture [image]="media.founder" sizes="(max-width: 1060px) 50vw, 25vw" /></div>
+    <div class="zoom"><app-picture [image]="media.factory" sizes="(max-width: 1060px) 50vw, 25vw" /></div>
+    <div class="zoom"><app-picture [image]="media.site" sizes="(max-width: 1060px) 50vw, 25vw" /></div>
+  </div>
+</section>
+
+<section class="band-dark" aria-label="Mission and vision">
+  <div class="container mv">
+    <div class="mv__item" appReveal>
+      <span class="eyebrow">Our mission</span>
+      <p>{{ about.mission }}</p>
+    </div>
+    <div class="mv__item" appReveal>
+      <span class="eyebrow">Our vision</span>
+      <p>{{ about.vision }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="container section" aria-labelledby="strengths-title">
+  <div class="section-head" appReveal>
+    <div class="section-head__text">
+      <span class="eyebrow">Our strengths</span>
+      <h2 class="h2" id="strengths-title">What makes working with us easy.</h2>
+    </div>
+  </div>
+  <ol class="strengths">
+    @for (s of about.strengths; track s.title; let i = $index) {
+      <li class="strength lift" appReveal>
+        <span class="numeral strength__num">0{{ i + 1 }}</span>
+        <h3 class="h3">{{ s.title }}</h3>
+        <p class="muted">{{ s.text }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+<app-cta-band title="Visit our office or see our factory at work.">
+  <a routerLink="/contact" class="btn btn--dark">Book a visit</a>
+  <a [href]="whatsapp" target="_blank" rel="noopener" class="btn btn--outline">WhatsApp us</a>
+</app-cta-band>

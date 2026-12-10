@@ -1,0 +1,62 @@
+<app-page-hero title="Our Services" crumb="Services" [image]="media.bannerServices" />
+
+<section class="container intro" aria-labelledby="services-intro">
+  <div class="section-head" appReveal>
+    <div class="section-head__text">
+      <span class="eyebrow">What we do</span>
+      <h2 class="h2" id="services-intro">Four services, one coordinated team.</h2>
+    </div>
+    <nav class="jump" aria-label="Jump to a service">
+      @for (s of services; track s.id) {
+        <a class="chip" [routerLink]="[]" [fragment]="s.id">{{ s.title }}</a>
+      }
+    </nav>
+  </div>
+</section>
+
+@for (s of services; track s.id; let odd = $odd) {
+  <section class="svc" [class.band-beige]="odd" [id]="s.id" [attr.aria-labelledby]="s.id + '-title'">
+    <div class="container split svc__inner" [class.svc__inner--rev]="odd">
+      <div class="svc__media zoom" appReveal>
+        <app-picture [image]="s.image" sizes="(max-width: 1060px) 100vw, 50vw" />
+      </div>
+      <div class="stack" appReveal>
+        <span class="numeral svc__num">{{ s.number }}</span>
+        <h2 class="h2 h2--md" [id]="s.id + '-title'">{{ s.title }}</h2>
+        <p class="svc__sub">{{ s.subtitle }}</p>
+        <p class="lead">{{ s.description }}</p>
+        <ul class="svc__list">
+          @for (item of s.items; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+        <div class="btn-row">
+          <a routerLink="/contact" [queryParams]="{ type: s.type }" class="btn btn--dark">Enquire now</a>
+          <a [href]="s.whatsapp" target="_blank" rel="noopener" class="btn btn--outline">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+<section class="container section" aria-labelledby="how-title">
+  <div class="section-head section-head--center" appReveal>
+    <div class="section-head__text">
+      <span class="eyebrow">How we work</span>
+      <h2 class="h2" id="how-title">Every service follows the same clear process.</h2>
+    </div>
+  </div>
+  <ol class="steps" appReveal>
+    @for (st of steps; track st.title; let i = $index) {
+      <li>
+        <span class="numeral">0{{ i + 1 }}</span>
+        <strong>{{ st.title }}</strong>
+      </li>
+    }
+  </ol>
+</section>
+
+<app-cta-band title="Not sure which service you need? Let's talk." tone="dark">
+  <a [href]="'tel:' + site.phones[0].tel" class="btn btn--gold">Call {{ site.phones[0].display.replace('+91 ', '') }}</a>
+  <a routerLink="/contact" class="btn btn--light">Send an enquiry</a>
+</app-cta-band>

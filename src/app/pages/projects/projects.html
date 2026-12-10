@@ -1,0 +1,28 @@
+<app-page-hero title="Our Projects" crumb="Projects" [image]="media.bannerProjects" />
+
+<section class="container section" aria-labelledby="portfolio-title">
+  <div class="section-head">
+    <div class="section-head__text">
+      <span class="eyebrow">Portfolio</span>
+      <h2 class="h2" id="portfolio-title">Selected work across homes and businesses.</h2>
+    </div>
+    <app-filter-bar [options]="filters" label="Filter projects" [(value)]="active" />
+  </div>
+
+  <p class="count" aria-live="polite">Showing {{ visible().length }} of {{ total }} projects</p>
+
+  <div class="grid">
+    @for (p of visible(); track p.id; let i = $index) {
+      <app-project-card class="grid__item" [project]="p" (open)="lightboxIndex.set(i)" />
+    } @empty {
+      <p class="muted">No projects in this category yet.</p>
+    }
+  </div>
+  <p class="note">Sample project cards — real project photos, names and details will replace these.</p>
+</section>
+<app-lightbox [items]="lightboxItems()" [(index)]="lightboxIndex" />
+
+<app-cta-band title="Like what you see? Let's plan yours.">
+  <a routerLink="/contact" class="btn btn--dark">Start your project</a>
+  <a [href]="whatsapp" target="_blank" rel="noopener" class="btn btn--outline">WhatsApp us</a>
+</app-cta-band>

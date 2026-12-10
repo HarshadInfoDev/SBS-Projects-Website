@@ -1,0 +1,59 @@
+<app-page-hero title="Contact Us" crumb="Contact" [image]="media.bannerContact" />
+
+<section class="container cards" aria-label="Ways to reach us">
+  <div class="card lift" appReveal>
+    <app-icon name="phone" [size]="30" [stroke]="1.4" />
+    <h2 class="card__label">Call us</h2>
+    @for (p of site.phones; track p.tel) {
+      <a class="card__big" [href]="'tel:' + p.tel">{{ p.display }}</a>
+    }
+  </div>
+  <div class="card lift" appReveal>
+    <app-icon name="whatsapp" [size]="30" [stroke]="1.4" />
+    <h2 class="card__label">WhatsApp</h2>
+    <a class="card__big" [href]="whatsapp" target="_blank" rel="noopener">{{ site.whatsapp.display }}</a>
+    <span class="muted">Tap to start a chat</span>
+  </div>
+  <div class="card lift" appReveal>
+    <app-icon name="mail" [size]="30" [stroke]="1.4" />
+    <h2 class="card__label">Email</h2>
+    <a class="card__email" [href]="'mailto:' + site.email">{{ site.email }}</a>
+  </div>
+  <div class="card lift" appReveal>
+    <app-icon name="pin" [size]="30" [stroke]="1.4" />
+    <h2 class="card__label">Visit</h2>
+    <span class="card__addr"><b>{{ site.office.label }}:</b> {{ site.office.lines.join(', ') }}</span>
+    <span class="card__addr"><b>{{ site.factory.label }}:</b> {{ site.factory.lines.join(', ') }}</span>
+  </div>
+</section>
+
+<section class="container section split form-wrap" aria-labelledby="enquiry-title">
+  <div class="stack" appReveal>
+    <span class="eyebrow">Send an enquiry</span>
+    <h2 class="h2" id="enquiry-title">Tell us about your space — we'll call you back.</h2>
+    <p class="lead">Share a few details and our team will get in touch to discuss your requirement and plan a site visit.</p>
+    <div class="hours">
+      <span class="hours__label"><app-icon name="clock" [size]="16" /> Working hours</span>
+      @for (h of site.hours; track h.days) {
+        <span>{{ h.days }} · {{ h.time }}</span>
+      }
+    </div>
+    @if (socials.length) {
+      <ul class="social" aria-label="Social media">
+        @for (s of socials; track s.icon) {
+          <li>
+            <a [href]="s.url" target="_blank" rel="noopener" [attr.aria-label]="s.label"><app-icon [name]="s.icon" [size]="18" /></a>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+  <app-enquiry-form idPrefix="contact" class="form" [presetType]="type() ?? null" [presetMessage]="presetMessage()" appReveal />
+</section>
+
+<section class="band-beige" aria-label="Locations">
+  <div class="container section maps">
+    <app-map-embed [title]="site.office.label" [address]="site.office.lines.join(', ')" [query]="site.office.mapQuery" />
+    <app-map-embed [title]="site.factory.label" [address]="site.factory.lines.join(', ')" [query]="site.factory.mapQuery" />
+  </div>
+</section>

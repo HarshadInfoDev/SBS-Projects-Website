@@ -1,0 +1,111 @@
+.cards {
+  padding-top: var(--section-y-sm);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  background: var(--c-white);
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  app-icon {
+    color: var(--c-gold-deep);
+    margin-bottom: 4px;
+  }
+}
+
+.card__label {
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--c-gold-deep);
+}
+
+.card__big {
+  color: var(--c-charcoal);
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.card__email {
+  color: var(--c-charcoal);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.card__addr {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.form-wrap {
+  align-items: flex-start;
+
+  .stack {
+    flex: 1 1 360px;
+  }
+
+  .form {
+    flex: 1.3 1 460px;
+  }
+}
+
+.hours {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 0;
+  border-top: 1px solid var(--c-sand);
+  border-bottom: 1px solid var(--c-sand);
+  font-size: 15px;
+}
+
+.hours__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--c-gold-deep);
+}
+
+.social {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 10px;
+
+  a {
+    width: 46px;
+    height: 46px;
+    border: 1px solid #cfc2ad;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--c-charcoal);
+    transition:
+      background 0.3s,
+      color 0.3s;
+
+    &:hover {
+      background: var(--c-charcoal);
+      color: var(--c-ivory);
+    }
+  }
+}
+
+.maps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 28px;
+}

@@ -1,0 +1,90 @@
+<app-page-hero title="Interior Packages" crumb="Packages" [image]="media.bannerPackages" />
+
+<section class="container section" aria-labelledby="choose-title">
+  <div class="section-head section-head--center" appReveal>
+    <div class="section-head__text">
+      <span class="eyebrow">Choose your package</span>
+      <h2 class="h2" id="choose-title">Clear scope. No surprises.</h2>
+      <p class="lead">Every package is customised after a site visit. Final pricing depends on area, materials and finishes.</p>
+      @if (isSample) {
+        <span class="notice">Sample pricing — to be confirmed by SBS Projects</span>
+      }
+    </div>
+  </div>
+  <div class="cards">
+    @for (p of packages; track p.id) {
+      <app-package-card [pkg]="p" appReveal />
+    }
+  </div>
+</section>
+
+<section class="band-beige" aria-labelledby="compare-title">
+  <div class="container section compare">
+    <div class="section-head section-head--center" appReveal>
+      <div class="section-head__text">
+        <span class="eyebrow">Compare packages</span>
+        <h2 class="h2 h2--md" id="compare-title">What's included, side by side.</h2>
+      </div>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-title" appReveal>
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Feature</th>
+            @for (p of packages; track p.id) {
+              <th scope="col" [class.is-hl]="p.highlighted">{{ p.name }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows; track r.feature) {
+            <tr>
+              <th scope="row">{{ r.feature }}</th>
+              @for (v of r.values; track $index) {
+                <td [class.is-hl]="packages[$index].highlighted">
+                  @if (v === '✓') {
+                    <span class="yes" aria-label="Included">✓</span>
+                  } @else if (v === '—') {
+                    <span class="no" aria-label="Not included">—</span>
+                  } @else {
+                    {{ v }}
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (isSample) {
+      <p class="fine">Sample inclusions for review — SBS Projects to confirm final package contents and pricing.</p>
+    }
+  </div>
+</section>
+
+@if (estimatorOn) {
+  <section class="container section" aria-labelledby="plan-title">
+    <div class="section-head" appReveal>
+      <div class="section-head__text">
+        <span class="eyebrow">Budget planner</span>
+        <h2 class="h2 h2--md" id="plan-title">See what your space could cost.</h2>
+      </div>
+    </div>
+    <div appReveal><app-estimator /></div>
+  </section>
+}
+
+<section class="container section faq" [class.faq--tight]="estimatorOn" aria-labelledby="faq-title">
+  <div class="section-head section-head--center" appReveal>
+    <div class="section-head__text">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="h2 h2--md" id="faq-title">Questions we're often asked.</h2>
+    </div>
+  </div>
+  <app-accordion [items]="faqs" />
+</section>
+
+<app-cta-band title="Get a package quote for your space." tone="dark">
+  <a routerLink="/contact" class="btn btn--gold">Request a quote</a>
+  <a [href]="whatsapp" target="_blank" rel="noopener" class="btn btn--light">WhatsApp us</a>
+</app-cta-band>

@@ -1,0 +1,48 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SeoService } from '../../core/seo.service';
+import { MEDIA } from '../../data/media.config';
+import { PROJECTS, PROJECT_FILTERS } from '../../data/projects.data';
+import { whatsappLink } from '../../data/site.config';
+import { CtaBand } from '../../shared/components/cta-band/cta-band';
+import { FilterBar } from '../../shared/components/filter-bar/filter-bar';
+import { Lightbox } from '../../shared/components/lightbox/lightbox';
+import { PageHero } from '../../shared/components/page-hero/page-hero';
+import { ProjectCard } from '../../shared/components/project-card/project-card';
+
+@Component({
+  selector: 'app-projects',
+  imports: [RouterLink, PageHero, FilterBar, ProjectCard, Lightbox, CtaBand],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './projects.html',
+  styleUrl: './projects.scss',
+})
+export class ProjectsPage {
+  /** Optional ?category=residential from links elsewhere on the site. */
+  readonly category = input<string>();
+
+  protected readonly media = MEDIA;
+  protected readonly filters = PROJECT_FILTERS;
+  protected readonly whatsapp = whatsappLink();
+  protected readonly active = linkedSignal(() => {
+    const c = this.category();
+    return c && this.filters.some((f) => f.id === c) ? c : 'all';
+  });
+  protected readonly visible = computed(() =>
+    PROJECTS.filter((p) => this.active() === 'all' || p.category === this.active()),
+  );
+  protected readonly lightboxItems = computed(() =>
+    this.visible().map((p) => ({ title: `${p.name} — ${p.type}`, image: p.image })),
+  );
+  protected readonly lightboxIndex = signal<number | null>(null);
+  protected readonly total = PROJECTS.length;
+
+  constructor() {
+    inject(SeoService).set({
+      title: 'Projects — Interior Design Portfolio',
+      description:
+        'Residential, commercial, kitchen and bedroom interior projects by SBS PROJECTS in Ahmedabad. Browse the portfolio by category.',
+      path: '/projects',
+    });
+  }
+}

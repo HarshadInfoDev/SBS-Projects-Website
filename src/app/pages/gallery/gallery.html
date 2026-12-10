@@ -1,0 +1,26 @@
+<app-page-hero title="Gallery" crumb="Gallery" [image]="media.bannerGallery" />
+
+<section class="container section" aria-labelledby="gallery-title">
+  <div class="section-head">
+    <div class="section-head__text">
+      <span class="eyebrow">Inspiration</span>
+      <h2 class="h2" id="gallery-title">Details from our spaces.</h2>
+    </div>
+    <app-filter-bar [options]="filters" label="Filter gallery" [(value)]="active" />
+  </div>
+
+  <ul class="masonry" aria-live="polite">
+    @for (g of visible(); track g.id; let i = $index) {
+      <li class="tile" [class.tile--tall]="g.size === 3">
+        <button type="button" class="tile__btn zoom" (click)="lightboxIndex.set(i)" [attr.aria-label]="'Open photo: ' + g.title">
+          <app-picture [image]="g.image" sizes="(max-width: 640px) 100vw, (max-width: 1060px) 50vw, 25vw" />
+          <span class="tile__label">{{ g.title }}</span>
+          <span class="tile__zoom" aria-hidden="true"><app-icon name="arrow-right" [size]="16" /></span>
+        </button>
+      </li>
+    }
+  </ul>
+  <p class="note">Tap any photo to open it full screen · use ← → keys or swipe to browse.</p>
+</section>
+
+<app-lightbox [items]="visible()" [(index)]="lightboxIndex" />
