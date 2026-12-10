@@ -1,0 +1,59 @@
+<footer class="footer band-dark">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <app-logo [dark]="true" />
+        <p>
+          Interior, furniture and turnkey project solutions for residential and commercial spaces — from
+          concept to final handover.
+        </p>
+        @if (socials.length) {
+          <ul class="footer__social" aria-label="Social media">
+            @for (s of socials; track s.icon) {
+              <li>
+                <a [href]="s.url" target="_blank" rel="noopener" [attr.aria-label]="s.label">
+                  <app-icon [name]="s.icon" [size]="18" />
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <nav class="footer__col" aria-label="Footer — explore">
+        <h2 class="footer__title">Explore</h2>
+        @for (n of nav; track n.path) {
+          <a [routerLink]="n.path">{{ n.label }}</a>
+        }
+      </nav>
+
+      <nav class="footer__col" aria-label="Footer — services">
+        <h2 class="footer__title">Services</h2>
+        @for (s of services; track s.id) {
+          <a routerLink="/services" [fragment]="s.id">{{ s.title }}</a>
+        }
+      </nav>
+
+      <address class="footer__col footer__contact">
+        <h2 class="footer__title">Get in touch</h2>
+        @for (p of site.phones; track p.tel) {
+          <a [href]="'tel:' + p.tel">{{ p.display }}</a>
+        }
+        <a [href]="'mailto:' + site.email">{{ site.email }}</a>
+        <a [href]="officeMap" target="_blank" rel="noopener" class="footer__addr">
+          <span class="footer__label">{{ site.office.label }}</span>
+          {{ site.office.lines.join(', ') }}
+        </a>
+        <a [href]="factoryMap" target="_blank" rel="noopener" class="footer__addr">
+          <span class="footer__label">{{ site.factory.label }}</span>
+          {{ site.factory.lines.join(', ') }}
+        </a>
+      </address>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© {{ year }} {{ site.name }}. All rights reserved.</span>
+      <span>Office: Chandlodiya · Factory: Gota · {{ site.city }}</span>
+    </div>
+  </div>
+</footer>

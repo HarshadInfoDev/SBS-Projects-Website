@@ -1,0 +1,32 @@
+@if (current(); as item) {
+  <div
+    class="lb"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Photo viewer: ' + item.title"
+    (touchstart)="onTouchStart($event)"
+    (touchend)="onTouchEnd($event)"
+  >
+    <button #closeBtn type="button" class="lb__btn lb__close" aria-label="Close viewer" (click)="close()">
+      <app-icon name="close" [size]="22" />
+    </button>
+
+    <figure class="lb__figure">
+      <div class="lb__frame">
+        <app-picture [image]="item.image" sizes="(max-width: 1100px) 92vw, 1000px" [priority]="true" />
+      </div>
+      <figcaption class="lb__caption">
+        <button type="button" class="lb__btn" aria-label="Previous photo" (click)="step(-1)">
+          <app-icon name="arrow-left" [size]="20" />
+        </button>
+        <span class="lb__title">
+          {{ item.title }}
+          <span class="lb__count">{{ (index() ?? 0) + 1 }} / {{ items().length }}</span>
+        </span>
+        <button type="button" class="lb__btn" aria-label="Next photo" (click)="step(1)">
+          <app-icon name="arrow-right" [size]="20" />
+        </button>
+      </figcaption>
+    </figure>
+  </div>
+}

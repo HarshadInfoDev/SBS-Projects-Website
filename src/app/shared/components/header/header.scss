@@ -1,0 +1,135 @@
+@use '../../../../styles/breakpoints' as bp;
+
+.header {
+  position: relative;
+  z-index: 40;
+  background: var(--c-ivory);
+  border-bottom: 1px solid var(--c-sand-soft);
+}
+
+.header__bar {
+  min-height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 16px;
+}
+
+.header__nav {
+  display: flex;
+  gap: 30px;
+  font-size: 14px;
+  font-weight: 500;
+
+  a {
+    color: var(--c-charcoal);
+    text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 1px solid transparent;
+    transition:
+      color 0.3s,
+      border-color 0.3s;
+
+    &:hover,
+    &.is-active {
+      color: var(--c-gold-deep);
+      border-bottom-color: var(--c-gold-line);
+    }
+  }
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header__phone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-charcoal);
+  text-decoration: none;
+
+  app-icon {
+    color: var(--c-gold-deep);
+  }
+}
+
+.header__cta {
+  min-height: 46px;
+  padding: 13px 22px;
+  letter-spacing: 2px;
+}
+
+.header__toggle {
+  display: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--c-charcoal);
+  background: transparent;
+  color: var(--c-charcoal);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-menu {
+  display: none;
+  flex-direction: column;
+  background: var(--c-charcoal);
+  padding: 12px var(--gutter) 28px;
+  animation: rise 0.4s var(--ease) both;
+
+  > a {
+    color: var(--c-ivory);
+    text-decoration: none;
+    font-family: var(--f-display);
+    font-size: 28px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--c-charcoal-2);
+
+    &.is-active {
+      color: var(--c-gold);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+
+    .btn {
+      flex: 1 1 140px;
+    }
+  }
+
+  &__call {
+    border-color: var(--c-gold);
+    color: var(--c-gold);
+
+    &:hover {
+      background: var(--c-gold);
+      color: var(--c-charcoal);
+    }
+  }
+}
+
+@media (max-width: bp.$bp-tablet) {
+  .header__nav,
+  .header__actions {
+    display: none;
+  }
+
+  .header__toggle {
+    display: inline-flex;
+  }
+
+  .mobile-menu {
+    display: flex;
+  }
+}

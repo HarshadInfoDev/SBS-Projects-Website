@@ -1,0 +1,45 @@
+<section class="hero" aria-roledescription="carousel" aria-label="Featured interiors">
+  <div class="hero__media" aria-hidden="true">
+    @if (video) {
+      <video class="hero__video" [src]="video" autoplay muted loop playsinline></video>
+    } @else {
+      @for (s of slides; track s.title; let i = $index) {
+        <div class="hero__slide" [class.is-active]="i === active()">
+          <app-picture [image]="s.image" [priority]="i === 0" [dark]="true" [labelCorner]="true" />
+        </div>
+      }
+    }
+  </div>
+  <div class="hero__shade" aria-hidden="true"></div>
+
+  <div class="container hero__content">
+    @for (s of [slide()]; track s.title) {
+      <div class="hero__text">
+        <span class="hero__eyebrow">{{ s.eyebrow }}</span>
+        <h1 class="h1 hero__title">{{ s.title }}</h1>
+        <p class="hero__lead">{{ s.text }}</p>
+      </div>
+    }
+    <div class="btn-row hero__actions">
+      <a routerLink="/contact" class="btn btn--gold">Book a consultation</a>
+      <a routerLink="/projects" class="btn btn--light">View our projects</a>
+    </div>
+  </div>
+
+  <div class="container hero__controls">
+    <div class="hero__dots" role="group" aria-label="Choose slide">
+      @for (s of slides; track s.title; let i = $index) {
+        <button
+          type="button"
+          class="hero__dot"
+          [class.is-active]="i === active()"
+          [attr.aria-label]="'Show slide ' + (i + 1) + ': ' + s.eyebrow"
+          [attr.aria-current]="i === active() ? 'true' : null"
+          (click)="go(i)"
+        ></button>
+      }
+    </div>
+    <span class="hero__counter" aria-hidden="true">{{ counter() }}</span>
+    <span class="hero__scroll" aria-hidden="true">Scroll</span>
+  </div>
+</section>
