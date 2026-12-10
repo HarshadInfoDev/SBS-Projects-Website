@@ -41,7 +41,17 @@ with sync_playwright() as p:
                 # scroll through the page so lazy images load, then audit every image
                 page.evaluate('''async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 120)); } window.scrollTo(0, 0); }''')
                 page.wait_for_timeout(2500)
-                broken = page.evaluate('''() => [...document.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth === 0).map(i => i.currentSrc || i.src)''')
+                broken = page.evaluate('''async () => {
+                  const imgs = [...document.querySelectorAll('img')];
+                  for (const i of imgs) {            // view each photo like a visitor would
+                    if (i.naturalWidth > 0) continue;
+                    i.scrollIntoView({ block: 'center' });
+                    await new Promise(r => setTimeout(r, 400));
+                    try { await Promise.race([i.decode(), new Promise((_, rej) => setTimeout(rej, 6000))]); } catch (e) {}
+                  }
+                  window.scrollTo(0, 0);
+                  return imgs.filter(i => i.naturalWidth === 0).map(i => i.currentSrc || i.src);
+                }''')
                 fallbacks = page.locator('app-picture .placeholder').count()
                 total = page.locator('app-picture').count()
                 ok(f'[images] {path} all photos load ({total - fallbacks - len(broken)}/{total})', not broken and fallbacks == 0, f'fallback placeholders={fallbacks} broken={broken[:5]}')
