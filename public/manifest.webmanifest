@@ -1,0 +1,9 @@
+{
+  "name": "SBS PROJECTS",
+  "short_name": "SBS Projects",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F7F3EC",
+  "theme_color": "#1E1D1B",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

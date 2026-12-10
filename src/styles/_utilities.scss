@@ -1,0 +1,266 @@
+// Shared layout and type utilities used across pages (mirrors the prototype).
+
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section-y);
+}
+
+.section--sm {
+  padding-block: var(--section-y-sm);
+}
+
+.band-beige {
+  background: var(--c-beige);
+}
+
+.band-dark {
+  background: var(--c-charcoal);
+  color: var(--c-ivory);
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 5px;
+  font-weight: 700;
+  color: var(--c-gold-deep);
+  text-transform: uppercase;
+
+  .band-dark & {
+    color: var(--c-gold);
+  }
+}
+
+.h1 {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: clamp(46px, 6.6vw, 98px);
+  line-height: 1.02;
+  letter-spacing: -0.5px;
+}
+
+.h2 {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: clamp(38px, 4.2vw, 62px);
+  line-height: 1.08;
+
+  em {
+    color: var(--c-gold-deep);
+  }
+}
+
+.h2--md {
+  font-size: clamp(36px, 3.8vw, 56px);
+  line-height: 1.1;
+}
+
+.h3 {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.lead {
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--c-text);
+}
+
+.muted {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--c-muted);
+}
+
+.numeral {
+  font-family: var(--f-display);
+  color: var(--c-gold-line);
+  line-height: 1;
+}
+
+// Buttons
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 16px 28px;
+  border: 1px solid transparent;
+  font-family: var(--f-body);
+  font-size: 12px;
+  letter-spacing: 2.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.35s,
+    color 0.35s,
+    border-color 0.35s,
+    transform 0.35s;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.btn--dark {
+  background: var(--c-charcoal);
+  color: var(--c-ivory);
+
+  &:hover {
+    background: var(--c-gold-deep);
+    color: var(--c-white);
+  }
+}
+
+.btn--outline {
+  border-color: var(--c-charcoal);
+  color: var(--c-charcoal);
+  background: transparent;
+
+  &:hover {
+    background: var(--c-charcoal);
+    color: var(--c-ivory);
+  }
+}
+
+.btn--gold {
+  background: var(--c-gold);
+  color: var(--c-charcoal);
+
+  &:hover {
+    background: var(--c-ivory);
+    color: var(--c-charcoal);
+  }
+}
+
+.btn--light {
+  border-color: var(--c-ivory);
+  color: var(--c-ivory);
+  background: transparent;
+
+  &:hover {
+    background: var(--c-ivory);
+    color: var(--c-charcoal);
+  }
+}
+
+.link-underline {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 2.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--c-charcoal);
+  padding-bottom: 6px;
+  border-bottom: 1px solid currentColor;
+  text-decoration: none;
+
+  .band-dark & {
+    color: var(--c-ivory);
+    border-color: var(--c-gold);
+  }
+}
+
+.chip {
+  display: inline-block;
+  border: 1px solid var(--c-sand);
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+.notice {
+  display: inline-block;
+  background: var(--c-notice-bg);
+  color: var(--c-notice);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 8px 14px;
+}
+
+// Hover effects
+.lift {
+  transition:
+    transform 0.5s,
+    box-shadow 0.5s;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.zoom {
+  overflow: hidden;
+
+  > :first-child {
+    transition: transform 1.4s var(--ease);
+  }
+
+  &:hover > :first-child {
+    transform: scale(1.06);
+  }
+}
+
+// Split layout (image + text) that stacks on tablet/mobile
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(40px, 6vw, 96px);
+  align-items: center;
+
+  > * {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 56px;
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 680px;
+  }
+
+  &--center {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    .section-head__text {
+      align-items: center;
+      max-width: 780px;
+    }
+  }
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}

@@ -1,0 +1,42 @@
+// SBS PROJECTS design tokens — matches the approved design prototype.
+// Change a value here and it updates across the whole site.
+
+:root {
+  // Colour palette
+  --c-ivory: #f7f3ec; // page ground
+  --c-beige: #ede5d8; // alternate section bands
+  --c-sand: #d5c9b6; // rules, borders, chips
+  --c-sand-soft: #e3d9c9; // light dividers
+  --c-gold: #c9a96e; // gold on dark, primary CTA on photos
+  --c-gold-line: #b89a63; // decorative gold lines and numerals
+  --c-gold-deep: #7e6334; // gold text on light backgrounds (AA contrast)
+  --c-charcoal: #1e1d1b; // type, dark bands
+  --c-charcoal-2: #3a3733; // dividers on dark
+  --c-white: #ffffff;
+  --c-text: #4d4a45; // body copy
+  --c-muted: #6b665e; // secondary copy
+  --c-on-dark: #cfc8bc; // body copy on charcoal
+  --c-on-dark-muted: #b5ada0;
+  --c-success-bg: #eef3ec;
+  --c-success: #2e4a2c;
+  --c-error: #a1361f;
+  --c-whatsapp: #2f6b4f;
+  --c-notice-bg: #f1e6cf;
+  --c-notice: #6a532a;
+
+  // Typography
+  --f-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --f-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  // Layout
+  --container: 1320px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --section-y: clamp(80px, 9vw, 130px);
+  --section-y-sm: clamp(64px, 7vw, 110px);
+  --header-h: 80px;
+
+  // Motion
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --shadow-lift: 0 28px 50px -28px rgba(30, 29, 27, 0.4);
+}
+

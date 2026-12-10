@@ -1,0 +1,83 @@
+/**
+ * SBS PROJECTS — business information.
+ * Update contact details, addresses and links here; every page reads from this file.
+ * Values in [square brackets] are placeholders waiting for confirmation.
+ */
+export const SITE = {
+  name: 'SBS PROJECTS',
+  tagline: 'Interiors · Furniture · Turnkey',
+  /** Public website address — used for canonical links, sitemap and social previews. */
+  url: 'https://harshadinfodev.github.io/SBS-Projects-Website', // Change to your own domain when you have one
+  city: 'Ahmedabad',
+  region: 'Gujarat',
+  country: 'IN',
+
+  about:
+    'SBS PROJECTS delivers interior, furniture and turnkey project solutions with a focus on practical planning, modern aesthetics, quality workmanship and coordinated execution. From concept to final handover, we aim to provide a smooth and professional experience for residential and commercial spaces.',
+
+  phones: [
+    { display: '+91 97251 16224', tel: '+919725116224' },
+    { display: '+91 70481 22013', tel: '+917048122013' },
+  ],
+  whatsapp: {
+    number: '919725116224',
+    display: '+91 97251 16224',
+    defaultMessage: "Hi SBS Projects, I'd like to discuss an interior project.",
+  },
+  email: 'contactsbsprojects@gmail.com',
+
+  office: {
+    label: 'Office',
+    lines: ['A-104, Aarmbh Vistara', 'Chandlodiya, Ahmedabad'],
+    mapQuery: 'Aarmbh Vistara Chandlodiya Ahmedabad',
+  },
+  factory: {
+    label: 'Factory',
+    lines: ['F.F. 18, Goteswar Estate', 'Nr. Gota Railway Crossing, Gota, Ahmedabad'],
+    mapQuery: 'Goteswar Estate Gota Ahmedabad',
+  },
+
+  hours: [
+    { days: 'Monday – Saturday', time: '[Confirm hours]' },
+    { days: 'Sunday', time: '[Confirm]' },
+  ],
+
+  /**
+   * Social profiles. Replace each with your page URL (currently the platform's home page).
+   * Set a value to '' to hide that icon.
+   */
+  social: {
+    instagram: 'https://www.instagram.com/', // [TO ADD: your Instagram profile URL]
+    facebook: 'https://www.facebook.com/', // [TO ADD: your Facebook page URL]
+    youtube: 'https://www.youtube.com/', // [TO ADD: your YouTube channel URL]
+    pinterest: '', // [OPTIONAL]
+  },
+
+  stats: {
+    projects: '[XX]+',
+    years: '[XX]',
+  },
+
+  /**
+   * Enquiry form delivery:
+   * - 'whatsapp' (default): validated enquiry opens WhatsApp with the message pre-filled.
+   * - 'netlify': posts to Netlify Forms (works automatically when hosted on Netlify).
+   */
+  enquiryDelivery: 'whatsapp' as 'whatsapp' | 'netlify',
+} as const;
+
+export const whatsappLink = (message: string = SITE.whatsapp.defaultMessage): string =>
+  `https://wa.me/${SITE.whatsapp.number}?text=${encodeURIComponent(message)}`;
+
+export const mapLink = (query: string): string =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
+export const NAV = [
+  { label: 'Home', path: '/' },
+  { label: 'About', path: '/about' },
+  { label: 'Services', path: '/services' },
+  { label: 'Projects', path: '/projects' },
+  { label: 'Packages', path: '/packages' },
+  { label: 'Gallery', path: '/gallery' },
+  { label: 'Contact', path: '/contact' },
+] as const;
