@@ -41,8 +41,9 @@ In `media.config.ts` → `VIDEOS.showreel.youtube`, paste the full YouTube link.
 - All stock photos → `media.config.ts`
 
 ## Enquiry form
-By default a valid enquiry opens WhatsApp (to +91 97251 16224) with the visitor's details pre-filled, so every lead reaches you instantly with no server needed.
-If you host on Netlify, set `enquiryDelivery: 'netlify'` in `site.config.ts` to receive enquiries in the Netlify dashboard / by email instead.
+**Recommended setup (2 minutes, free):** go to https://web3forms.com, enter `contactsbsprojects@gmail.com`, and copy the access key they email you into `SITE.enquiry.web3formsAccessKey` in `site.config.ts`. From then on every enquiry is emailed to you instantly (free plan: 250 enquiries/month) and the visitor sees a "we've received your enquiry" confirmation.
+
+Until a key is added, the form validates the details and opens WhatsApp (to +91 97251 16224) with everything pre-filled; the visitor must tap **Send** in WhatsApp, and the page tells them so, with call and email fallbacks.
 
 ## Features
 - 7 pages: Home, About, Services, Projects, Packages, Gallery, Contact (+ 404)

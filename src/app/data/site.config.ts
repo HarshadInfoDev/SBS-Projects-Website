@@ -59,11 +59,15 @@ export const SITE = {
   },
 
   /**
-   * Enquiry form delivery:
-   * - 'whatsapp' (default): validated enquiry opens WhatsApp with the message pre-filled.
-   * - 'netlify': posts to Netlify Forms (works automatically when hosted on Netlify).
+   * Enquiry form delivery — see README "Enquiry form".
+   * Paste a free Web3Forms access key (https://web3forms.com, created with contactsbsprojects@gmail.com)
+   * and every enquiry is emailed to you instantly. Until a key is added, the form falls back to
+   * opening WhatsApp with the visitor's details pre-filled (the visitor must tap Send).
    */
-  enquiryDelivery: 'whatsapp' as 'whatsapp' | 'netlify',
+  enquiry: {
+    web3formsAccessKey: '', // [TO ADD]
+    emailSubject: 'New website enquiry — SBS PROJECTS',
+  },
 } as const;
 
 export const whatsappLink = (message: string = SITE.whatsapp.defaultMessage): string =>

@@ -1,16 +1,35 @@
 <form [id]="idPrefix() + '-form'" class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-label="Enquiry form">
-  @if (status() === 'sent') {
-    <div class="form__msg form__msg--ok" role="status">
-      <app-icon name="check" [size]="20" />
-      <span>
-        Thank you{{ sentName() ? ', ' + sentName() : '' }}. Your enquiry is ready — our team will call you back shortly.
-      </span>
-    </div>
-  }
-  @if (status() === 'error') {
-    <div class="form__msg form__msg--err" role="alert">
-      Sorry, the enquiry couldn't be sent. Please call us or use WhatsApp instead.
-    </div>
+  @switch (status()) {
+    @case ('sent') {
+      <div class="form__msg form__msg--ok" role="status">
+        <app-icon name="check" [size]="20" />
+        <span>
+          <strong>Thank you{{ sentName() ? ', ' + sentName() : '' }} — we've received your enquiry.</strong>
+          Our team will call you on {{ sentPhone() }} shortly. Need a faster reply?
+          <a [href]="lastWhatsapp()" target="_blank" rel="noopener">Chat with us on WhatsApp</a>.
+        </span>
+      </div>
+    }
+    @case ('whatsapp') {
+      <div class="form__msg form__msg--info" role="status">
+        <app-icon name="whatsapp" [size]="20" [stroke]="1.7" />
+        <span>
+          <strong>Almost done — please tap “Send” in WhatsApp</strong> so your enquiry reaches us.
+          WhatsApp didn't open? <a [href]="lastWhatsapp()" target="_blank" rel="noopener">Open it again</a>,
+          call <a [href]="'tel:' + site.phones[0].tel">{{ site.phones[0].display }}</a> or email
+          <a [href]="'mailto:' + site.email">{{ site.email }}</a>.
+        </span>
+      </div>
+    }
+    @case ('error') {
+      <div class="form__msg form__msg--err" role="alert">
+        <span>
+          <strong>Sorry, your enquiry couldn't be sent right now.</strong> Your details are still filled in —
+          please <a [href]="lastWhatsapp()" target="_blank" rel="noopener">send them on WhatsApp</a> or call
+          <a [href]="'tel:' + site.phones[0].tel">{{ site.phones[0].display }}</a>.
+        </span>
+      </div>
+    }
   }
 
   <div class="form__row">

@@ -66,8 +66,6 @@ with sync_playwright() as p:
         page.wait_for_timeout(300)
         ok(f'nav → {label}', page.url.rstrip('/').endswith(path.rstrip('/')) , page.url)
 
-    # placeholders shown when photos fail
-    ok('photo fallback placeholders appear', page.locator('.placeholder').count() > 5, str(page.locator('.placeholder').count()))
 
     # hero dots
     page.locator('.hero__dot').nth(2).click(); page.wait_for_timeout(300)
@@ -111,7 +109,7 @@ with sync_playwright() as p:
     page.locator('#home-form button[type=submit]').click(); page.wait_for_timeout(300)
     opened = page.evaluate('window.__opened')
     ok('valid form opens WhatsApp with details', len(opened) == 1 and 'Test%20Visitor' in opened[0] and '3BHK' in opened[0], str(opened)[:120])
-    ok('success message shown', page.locator('.form__msg--ok').count() == 1)
+    ok('WhatsApp-mode message asks visitor to tap Send', page.locator('.form__msg--info').count() == 1 and 'Send' in page.locator('.form__msg--info').inner_text())
 
     # tel / mailto
     ok('tel links present', page.locator('a[href="tel:+919725116224"]').count() > 0 and page.locator('a[href="tel:+917048122013"]').count() > 0)

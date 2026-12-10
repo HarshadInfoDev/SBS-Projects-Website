@@ -31,7 +31,11 @@ export class EnquiryForm implements OnInit {
   readonly presetMessage = input<string | null>(null);
 
   protected readonly types = PROJECT_TYPES;
-  protected readonly status = signal<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  protected readonly status = signal<'idle' | 'sending' | 'sent' | 'whatsapp' | 'error'>('idle');
+  protected readonly site = SITE;
+  /** WhatsApp link for the last submitted enquiry (used by "Open WhatsApp again"). */
+  protected readonly lastWhatsapp = signal('');
+  protected readonly sentPhone = signal('');
   protected readonly submitted = signal(false);
   protected readonly sentName = signal('');
 
@@ -79,34 +83,57 @@ export class EnquiryForm implements OnInit {
     this.submitted.set(true);
     this.form.markAllAsTouched();
     if (this.form.invalid) {
-      queueMicrotask(() => document.querySelector<HTMLElement>(`#${this.idPrefix()}-form [aria-invalid="true"]`)?.focus());
+      queueMicrotask(() =>
+        document.querySelector<HTMLElement>(`#${this.idPrefix()}-form [aria-invalid="true"]`)?.focus(),
+      );
       return;
     }
     if (this.form.controls.company.value) return; // spam bot
 
-    this.sentName.set(this.form.controls.name.value.trim());
+    const v = this.form.getRawValue();
+    const wa = whatsappLink(this.composeMessage());
+    this.sentName.set(v.name.trim());
+    this.sentPhone.set(v.phone.trim());
+    this.lastWhatsapp.set(wa);
 
-    if (SITE.enquiryDelivery === 'netlify') {
+    const key = SITE.enquiry.web3formsAccessKey as string;
+    if (key) {
+      // 1) Primary: email the enquiry to SBS PROJECTS via Web3Forms.
       this.status.set('sending');
       try {
-        const body = new URLSearchParams({ 'form-name': 'enquiry', ...this.form.getRawValue() });
-        const res = await fetch('/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: body.toString(),
+        // Sent as plain form data (no CORS preflight), which Web3Forms accepts.
+        const body = new URLSearchParams({
+          access_key: key,
+          subject: `${SITE.enquiry.emailSubject} — ${v.type}`,
+          from_name: 'SBS PROJECTS website',
+          name: v.name,
+          phone: v.phone,
+          email: v.email || '—',
+          project_type: v.type,
+          requirement: v.message || '—',
+          page: typeof location !== 'undefined' ? location.href : '',
         });
-        if (!res.ok) throw new Error(String(res.status));
+        if (v.email) body.set('replyto', v.email);
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body,
+        });
+        const data = (await res.json().catch(() => ({}))) as { success?: boolean };
+        if (!res.ok || data.success === false) throw new Error(String(res.status));
         this.status.set('sent');
-      } catch {
+        this.form.reset({ type: v.type });
+        this.submitted.set(false);
+      } catch (err) {
+        console.error('Enquiry delivery failed', err);
+        // Keep what the visitor typed so they can use WhatsApp or call instead.
         this.status.set('error');
-        return;
       }
-    } else {
-      window.open(whatsappLink(this.composeMessage()), '_blank', 'noopener');
-      this.status.set('sent');
+      return;
     }
 
-    this.form.reset({ type: this.form.controls.type.value });
-    this.submitted.set(false);
+    // 2) Fallback (no access key yet): hand the enquiry to WhatsApp, pre-filled.
+    window.open(wa, '_blank', 'noopener');
+    this.status.set('whatsapp');
   }
 }

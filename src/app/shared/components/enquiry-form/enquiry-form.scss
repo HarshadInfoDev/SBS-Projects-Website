@@ -79,6 +79,17 @@
     color: var(--c-success);
   }
 
+  a {
+    color: inherit;
+    font-weight: 700;
+  }
+
+  &--info {
+    background: #eef4f0;
+    border: 1px solid #9fc2ad;
+    color: #1f4a35;
+  }
+
   &--err {
     background: #f8ece8;
     border: 1px solid #d7a99c;
