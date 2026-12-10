@@ -2,12 +2,9 @@ import { NgOptimizedImage } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
-  afterNextRender,
   computed,
   input,
   signal,
-  viewChild,
 } from '@angular/core';
 import { ImageRef } from '../../../data/models';
 
@@ -23,7 +20,6 @@ import { ImageRef } from '../../../data/models';
   template: `
     @if (showImage()) {
       <img
-        #img
         [ngSrc]="image().src!"
         [alt]="image().alt"
         fill
@@ -88,13 +84,4 @@ export class Picture {
 
   protected readonly failed = signal(false);
   protected readonly showImage = computed(() => !!this.image().src && !this.failed());
-  private readonly img = viewChild<ElementRef<HTMLImageElement>>('img');
-
-  constructor() {
-    // A photo that failed before the page became interactive (prerendered HTML) still falls back.
-    afterNextRender(() => {
-      const el = this.img()?.nativeElement;
-      if (el && el.complete && el.naturalWidth === 0) this.failed.set(true);
-    });
-  }
 }
