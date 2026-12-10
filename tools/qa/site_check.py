@@ -27,6 +27,9 @@ with sync_playwright() as p:
         errors = []
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' and not ignorable(m.text) else None)
         page.on('pageerror', lambda e: errors.append(str(e)))
+        img_issues = []
+        page.on('response', lambda r: img_issues.append(f'{r.status} {r.url[:110]}') if 'images.unsplash.com' in r.url and r.status >= 400 else None)
+        page.on('requestfailed', lambda r: img_issues.append(f'FAILED({r.failure}) {r.url[:110]}') if 'images.unsplash.com' in r.url else None)
         for path in PAGES:
             page.goto(BASE + path, wait_until='networkidle')
             page.wait_for_timeout(400)
@@ -42,6 +45,9 @@ with sync_playwright() as p:
                 fallbacks = page.locator('app-picture .placeholder').count()
                 total = page.locator('app-picture').count()
                 ok(f'[images] {path} all photos load ({total - fallbacks - len(broken)}/{total})', not broken and fallbacks == 0, f'fallback placeholders={fallbacks} broken={broken[:5]}')
+                if img_issues:
+                    print('   image network issues:', img_issues[:12])
+                img_issues.clear()
                 if fallbacks:
                     labels = page.evaluate('''() => [...document.querySelectorAll('app-picture .placeholder')].map(p => p.innerText.trim())''')
                     print('   placeholders shown for:', labels)
