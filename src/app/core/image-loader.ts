@@ -1,15 +1,20 @@
-import { ImageLoaderConfig } from '@angular/common';
+/** Responsive widths offered to the browser (smallest 384px — never tiny thumbnails). */
+export const IMAGE_WIDTHS = [384, 640, 828, 1080, 1280, 1600, 1920, 2400];
+
+const isUnsplash = (src: string): boolean => src.startsWith('https://images.unsplash.com/');
 
 /**
- * Serves each photo at the right size for the screen.
- * Unsplash/CDN photos get width + format parameters; local photos in /public are served as-is.
+ * URL for one photo at a given width.
+ * Unsplash/CDN photos get width + format parameters; local photos in /public are made
+ * relative so they also work when the site lives in a sub-folder (e.g. GitHub Pages).
  */
-export function sbsImageLoader(config: ImageLoaderConfig): string {
-  const { src, width } = config;
-  if (src.startsWith('https://images.unsplash.com/')) {
-    const w = width ?? 1600;
-    return `${src}?auto=format&fit=crop&q=72&w=${w}`;
-  }
-  // Local photos ('/images/...') are made relative so they also work when the site lives in a sub-folder.
+export function imageUrl(src: string, width: number): string {
+  if (isUnsplash(src)) return `${src}?auto=format&fit=crop&q=72&w=${width}`;
   return src.startsWith('/') ? src.slice(1) : src;
+}
+
+/** srcset for responsive photos; local files are served at their own size. */
+export function imageSrcset(src: string): string | null {
+  if (!isUnsplash(src)) return null;
+  return IMAGE_WIDTHS.map((w) => `${imageUrl(src, w)} ${w}w`).join(', ');
 }

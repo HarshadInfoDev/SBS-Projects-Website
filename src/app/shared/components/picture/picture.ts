@@ -1,4 +1,3 @@
-import { NgOptimizedImage } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,6 +5,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { imageSrcset, imageUrl } from '../../../core/image-loader';
 import { ImageRef } from '../../../data/models';
 
 /**
@@ -15,16 +15,17 @@ import { ImageRef } from '../../../data/models';
  */
 @Component({
   selector: 'app-picture',
-  imports: [NgOptimizedImage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (showImage()) {
       <img
-        [ngSrc]="image().src!"
-        [alt]="image().alt"
-        fill
-        [priority]="priority()"
+        [src]="src()"
+        [attr.srcset]="srcset()"
         [sizes]="sizes()"
+        [alt]="image().alt"
+        [attr.loading]="priority() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="priority() ? 'high' : null"
+        decoding="async"
         [style.background]="image().tone ?? '#d5c9b6'"
         (error)="failed.set(true)"
       />
@@ -48,6 +49,10 @@ import { ImageRef } from '../../../data/models';
       display: block;
     }
     img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
     }
     .placeholder {
@@ -84,4 +89,6 @@ export class Picture {
 
   protected readonly failed = signal(false);
   protected readonly showImage = computed(() => !!this.image().src && !this.failed());
+  protected readonly src = computed(() => imageUrl(this.image().src ?? '', 1600));
+  protected readonly srcset = computed(() => imageSrcset(this.image().src ?? ''));
 }
