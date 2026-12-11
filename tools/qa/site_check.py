@@ -79,7 +79,10 @@ with sync_playwright() as p:
     # nav links
     for label, path in [('About', '/about'), ('Services', '/services'), ('Projects', '/projects'), ('Packages', '/packages'), ('Gallery', '/gallery'), ('Contact', '/contact'), ('Home', '/')]:
         page.locator('header nav[aria-label="Main"] a', has_text=label).click()
-        page.wait_for_timeout(300)
+        try:
+            page.wait_for_url(lambda u: u.rstrip('/').endswith(path.rstrip('/')), timeout=8000)
+        except Exception:
+            pass
         ok(f'nav → {label}', page.url.rstrip('/').endswith(path.rstrip('/')) , page.url)
 
 
