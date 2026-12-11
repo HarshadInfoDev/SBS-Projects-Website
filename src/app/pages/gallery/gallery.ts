@@ -26,10 +26,11 @@ export class GalleryPage {
 
   constructor() {
     inject(SeoService).set({
-      title: 'Gallery — Interior Inspiration',
+      title: 'Home Interior Design Ideas Gallery | SBS PROJECTS',
       description:
-        'Interior inspiration from SBS PROJECTS: living rooms, bedrooms, modular kitchens, offices and craft details. Tap any photo to view it full screen.',
-      path: '/gallery',
+        'Living room, bedroom, modular kitchen and office interior ideas from SBS PROJECTS, Ahmedabad. Tap any photo to view it full screen.',
+      path: '/gallery/',
+      breadcrumbs: [{ name: 'Gallery', path: '/gallery/' }],
     });
   }
 }

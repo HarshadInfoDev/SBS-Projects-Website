@@ -1,17 +1,95 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { MEDIA } from '../data/media.config';
+import { SERVICES } from '../data/services.data';
 import { SITE } from '../data/site.config';
 
-export interface PageSeo {
-  title: string;
-  description: string;
-  /** Route path, e.g. '/about'. */
+export interface Crumb {
+  name: string;
   path: string;
-  image?: string;
 }
 
-/** Sets the title, description, canonical URL and social-preview tags for each page. */
+export interface PageSeo {
+  /** Full page title as it should appear in Google (aim for ≤ 60 characters). */
+  title: string;
+  /** Search-result snippet (aim for 120–160 characters). */
+  description: string;
+  /** Route path, e.g. '/about/'. Home is '/'. A trailing slash is added automatically. */
+  path: string;
+  /** Absolute image URL or a path under /public for social previews. */
+  image?: string;
+  /** 'article' for guides, otherwise 'website'. */
+  type?: 'website' | 'article';
+  /** Breadcrumb trail after Home (adds BreadcrumbList structured data). */
+  breadcrumbs?: Crumb[];
+  /** Extra schema.org objects for this page (Service list, FAQPage, Article…). */
+  schema?: Record<string, unknown>[];
+}
+
+const base = SITE.url.replace(/\/$/, '');
+
+/** Absolute URL for a site path; always ends with '/' to match how GitHub Pages serves pages. */
+export const absoluteUrl = (path: string): string => {
+  const clean = path === '/' || path === '' ? '/' : `/${path.replace(/^\/|\/$/g, '')}/`;
+  return base + clean;
+};
+
+/** A social URL that is just a platform's home page is a placeholder, not a real profile. */
+const isRealProfile = (url: string): boolean => !!url && !/^https?:\/\/(www\.)?[^/]+\/?$/.test(url);
+
+export const BUSINESS_ID = `${base}/#business`;
+export const WEBSITE_ID = `${base}/#website`;
+
+export function imageUrl(src?: string): string {
+  const s = src ?? '';
+  if (s.includes('images.unsplash.com')) return `${s}?auto=format&fit=crop&w=1200&h=630&q=75`;
+  if (s.startsWith('http')) return s;
+  return base + (s.startsWith('/') ? s : `/${s}`);
+}
+
+/** Site-wide business data (HomeAndConstructionBusiness = schema.org's type for interior/renovation firms). */
+export function businessSchema(): Record<string, unknown> {
+  const sameAs = Object.values(SITE.social).filter(isRealProfile);
+  return {
+    '@type': 'HomeAndConstructionBusiness',
+    '@id': BUSINESS_ID,
+    name: SITE.name,
+    alternateName: 'SBS Projects',
+    description: SITE.about,
+    url: `${base}/`,
+    logo: `${base}/favicon.svg`,
+    image: imageUrl(MEDIA.ogImage.src),
+    telephone: SITE.phones.map((p) => p.tel),
+    email: SITE.email,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: SITE.office.lines[0],
+      addressLocality: 'Chandlodiya, Ahmedabad',
+      addressRegion: SITE.region,
+      addressCountry: SITE.country,
+    },
+    areaServed: SITE.areasServed.map((name) => ({ '@type': 'City', name })),
+    knowsAbout: [
+      'Interior design',
+      'Residential interior design',
+      'Commercial interior design',
+      'Modular kitchens',
+      'Custom furniture',
+      'Turnkey interior projects',
+    ],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Interior design and furniture services',
+      itemListElement: SERVICES.map((s) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: s.title, description: `${s.subtitle}: ${s.items.join(', ')}` },
+      })),
+    },
+    ...(sameAs.length ? { sameAs } : {}),
+  };
+}
+
+/** Sets title, description, canonical URL, social-preview tags and structured data for each page. */
 @Injectable({ providedIn: 'root' })
 export class SeoService {
   private readonly title = inject(Title);
@@ -19,23 +97,26 @@ export class SeoService {
   private readonly doc = inject(DOCUMENT);
 
   set(page: PageSeo): void {
-    const fullTitle = page.path === '/' ? page.title : `${page.title} | ${SITE.name}`;
-    const url = SITE.url.replace(/\/$/, '') + page.path;
-    const og = page.image ?? MEDIA.ogImage.src ?? '';
-    const image = og.startsWith('http') ? (og.includes('unsplash') ? `${og}?auto=format&fit=crop&w=1200&h=630&q=75` : og) : SITE.url.replace(/\/$/, '') + og;
+    const url = absoluteUrl(page.path);
+    const image = imageUrl(page.image ?? MEDIA.ogImage.src);
 
     this.meta.removeTag("name='robots'");
-    this.title.setTitle(fullTitle);
+    this.title.setTitle(page.title);
     this.meta.updateTag({ name: 'description', content: page.description });
-    this.meta.updateTag({ property: 'og:type', content: 'website' });
+    this.meta.updateTag({ property: 'og:type', content: page.type ?? 'website' });
     this.meta.updateTag({ property: 'og:site_name', content: SITE.name });
-    this.meta.updateTag({ property: 'og:title', content: fullTitle });
+    this.meta.updateTag({ property: 'og:locale', content: 'en_IN' });
+    this.meta.updateTag({ property: 'og:title', content: page.title });
     this.meta.updateTag({ property: 'og:description', content: page.description });
     this.meta.updateTag({ property: 'og:url', content: url });
     this.meta.updateTag({ property: 'og:image', content: image });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
-    this.meta.updateTag({ name: 'twitter:title', content: fullTitle });
+    this.meta.updateTag({ name: 'twitter:title', content: page.title });
     this.meta.updateTag({ name: 'twitter:description', content: page.description });
+    this.meta.updateTag({ name: 'twitter:image', content: image });
+    if (SITE.googleSiteVerification) {
+      this.meta.updateTag({ name: 'google-site-verification', content: SITE.googleSiteVerification });
+    }
 
     let canonical = this.doc.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -44,5 +125,58 @@ export class SeoService {
       this.doc.head.appendChild(canonical);
     }
     canonical.setAttribute('href', url);
+
+    this.setStructuredData(page, url);
+  }
+
+  /** Keeps a page out of search results (used by the 404 page). */
+  noindex(): void {
+    this.meta.updateTag({ name: 'robots', content: 'noindex' });
+  }
+
+  private setStructuredData(page: PageSeo, url: string): void {
+    const graph: Record<string, unknown>[] = [
+      businessSchema(),
+      {
+        '@type': 'WebSite',
+        '@id': WEBSITE_ID,
+        url: `${base}/`,
+        name: SITE.name,
+        inLanguage: 'en-IN',
+        publisher: { '@id': BUSINESS_ID },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: page.title,
+        description: page.description,
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': BUSINESS_ID },
+        inLanguage: 'en-IN',
+      },
+    ];
+    if (page.breadcrumbs?.length) {
+      const trail = [{ name: 'Home', path: '/' }, ...page.breadcrumbs];
+      graph.push({
+        '@type': 'BreadcrumbList',
+        itemListElement: trail.map((c, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: c.name,
+          item: absoluteUrl(c.path),
+        })),
+      });
+    }
+    graph.push(...(page.schema ?? []));
+
+    let script = this.doc.getElementById('ld-json') as HTMLScriptElement | null;
+    if (!script) {
+      script = this.doc.createElement('script');
+      script.id = 'ld-json';
+      script.type = 'application/ld+json';
+      this.doc.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
   }
 }

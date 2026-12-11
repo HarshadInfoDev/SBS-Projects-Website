@@ -23,6 +23,8 @@ export class HeroSlider {
   protected readonly video = VIDEOS.heroBackground;
   protected readonly active = signal(0);
   protected readonly paused = signal(false);
+  /** Slides 2+ load their photos only after the page is ready, so the first photo loads fastest. */
+  protected readonly restReady = signal(false);
   protected readonly slide = computed(() => this.slides[this.active()]);
   protected readonly counter = computed(
     () => `${String(this.active() + 1).padStart(2, '0')} / ${String(this.slides.length).padStart(2, '0')}`,
@@ -32,6 +34,9 @@ export class HeroSlider {
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
+      const ready = () => setTimeout(() => this.restReady.set(true), 1200);
+      if (document.readyState === 'complete') ready();
+      else window.addEventListener('load', ready, { once: true });
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const id = window.setInterval(() => {
         if (!this.paused() && !this.stopped && !document.hidden) this.next();

@@ -39,10 +39,11 @@ export class ProjectsPage {
 
   constructor() {
     inject(SeoService).set({
-      title: 'Projects — Interior Design Portfolio',
+      title: 'Interior Design Projects in Ahmedabad | SBS PROJECTS',
       description:
-        'Residential, commercial, kitchen and bedroom interior projects by SBS PROJECTS in Ahmedabad. Browse the portfolio by category.',
-      path: '/projects',
+        'Browse residential, commercial, modular kitchen and bedroom interior projects by SBS PROJECTS in Ahmedabad, filtered by category.',
+      path: '/projects/',
+      breadcrumbs: [{ name: 'Projects', path: '/projects/' }],
     });
   }
 }

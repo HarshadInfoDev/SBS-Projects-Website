@@ -24,10 +24,11 @@ export class AboutPage {
 
   constructor() {
     inject(SeoService).set({
-      title: 'About Us',
+      title: 'About SBS PROJECTS | Interior & Furniture Company, Ahmedabad',
       description:
-        'SBS PROJECTS is an Ahmedabad interior, furniture and turnkey projects company with its own furniture factory in Gota — practical planning, modern aesthetics and coordinated execution.',
-      path: '/about',
+        'SBS PROJECTS is an Ahmedabad interior, furniture and turnkey company with its own furniture factory in Gota: practical planning and coordinated execution.',
+      path: '/about/',
+      breadcrumbs: [{ name: 'About', path: '/about/' }],
     });
   }
 }

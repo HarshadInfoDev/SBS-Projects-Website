@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SeoService } from '../../core/seo.service';
+import { BUSINESS_ID, SeoService, absoluteUrl } from '../../core/seo.service';
 import { PROCESS_STEPS } from '../../data/content.data';
 import { MEDIA } from '../../data/media.config';
 import { SERVICES } from '../../data/services.data';
@@ -36,10 +36,30 @@ export class ServicesPage {
 
   constructor() {
     inject(SeoService).set({
-      title: 'Services — Interior Design, Furniture & Turnkey Projects',
+      title: 'Interior Design Services in Ahmedabad | SBS PROJECTS',
       description:
-        'Interior design, modular and custom furniture, turnkey projects and site execution in Ahmedabad: space planning, false ceilings, wall design, lighting, wardrobes, kitchens, civil, electrical and carpentry.',
-      path: '/services',
+        'Interior design, modular and custom furniture, turnkey projects and site execution in Ahmedabad: false ceilings, wardrobes, kitchens, civil and electrical work.',
+      path: '/services/',
+      breadcrumbs: [{ name: 'Services', path: '/services/' }],
+      schema: [
+        {
+          '@type': 'ItemList',
+          name: 'Interior design services in Ahmedabad',
+          itemListElement: SERVICES.map((s, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            item: {
+              '@type': 'Service',
+              name: s.title,
+              serviceType: s.subtitle,
+              description: s.description,
+              provider: { '@id': BUSINESS_ID },
+              areaServed: SITE.areasServed.map((name) => ({ '@type': 'City', name })),
+              url: absoluteUrl('/services/') + '#' + s.id,
+            },
+          })),
+        },
+      ],
     });
   }
 }

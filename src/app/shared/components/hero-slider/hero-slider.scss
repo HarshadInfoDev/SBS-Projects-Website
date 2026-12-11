@@ -59,6 +59,12 @@
 }
 
 .hero__eyebrow {
+  margin: 0;
+  max-width: 640px;
+  font-family: var(--f-body);
+  font-weight: 700;
+  line-height: 1.6;
+  animation: rise 1.1s var(--ease) both;
   font-size: 12px;
   letter-spacing: 5px;
   font-weight: 700;

@@ -53,6 +53,18 @@ export const SITE = {
     pinterest: '', // [OPTIONAL]
   },
 
+  /**
+   * Areas you actually serve (used in search-engine data and the Contact page).
+   * Add neighbourhoods/cities only if you genuinely take projects there, e.g. 'Gandhinagar', 'Bopal'.
+   */
+  areasServed: ['Ahmedabad'] as string[],
+
+  /**
+   * Google Search Console verification: paste ONLY the code from the HTML-tag method
+   * (the value inside content="…"), then push. Leave '' if verifying another way.
+   */
+  googleSiteVerification: '', // [TO ADD]
+
   stats: {
     projects: '[XX]+',
     years: '[XX]',

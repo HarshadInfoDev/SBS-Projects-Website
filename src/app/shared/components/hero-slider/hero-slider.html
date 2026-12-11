@@ -5,7 +5,9 @@
     } @else {
       @for (s of slides; track s.title; let i = $index) {
         <div class="hero__slide" [class.is-active]="i === active()">
-          <app-picture [image]="s.image" [priority]="i === 0" [dark]="true" [labelCorner]="true" />
+          @if (i === 0 || restReady()) {
+            <app-picture [image]="s.image" [priority]="i === 0" [dark]="true" [labelCorner]="true" />
+          }
         </div>
       }
     }
@@ -13,10 +15,10 @@
   <div class="hero__shade" aria-hidden="true"></div>
 
   <div class="container hero__content">
+    <h1 class="hero__eyebrow">Interior design, furniture &amp; turnkey projects in Ahmedabad</h1>
     @for (s of [slide()]; track s.title) {
       <div class="hero__text">
-        <span class="hero__eyebrow">{{ s.eyebrow }}</span>
-        <h1 class="h1 hero__title">{{ s.title }}</h1>
+        <p class="h1 hero__title">{{ s.title }}</p>
         <p class="hero__lead">{{ s.text }}</p>
       </div>
     }

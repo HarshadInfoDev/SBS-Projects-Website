@@ -45,6 +45,13 @@ In `media.config.ts` → `VIDEOS.showreel.youtube`, paste the full YouTube link.
 
 Until a key is added, the form validates the details and opens WhatsApp (to +91 97251 16224) with everything pre-filled; the visitor must tap **Send** in WhatsApp, and the page tells them so, with call and email fallbacks.
 
+## SEO
+- Every page sets its own title, description, canonical URL, social preview and structured data in its `.ts` file (search for `SeoService`).
+- **Google Search Console:** choose "URL prefix" → `https://harshadinfodev.github.io/SBS-Projects-Website/` → "HTML tag" method; paste only the code into `googleSiteVerification` in `site.config.ts`, push, then click Verify.
+- **Service areas:** list only the areas you really serve in `areasServed` (`site.config.ts`).
+- **Guides:** add articles in `src/app/data/articles.data.ts` and add each new URL to `public/sitemap.xml`.
+- **Photos for SEO:** name real photo files descriptively, e.g. `3bhk-living-room-chandlodiya-ahmedabad.jpg`, and write an honest `alt` describing the photo.
+
 ## Features
 - 7 pages: Home, About, Services, Projects, Packages, Gallery, Contact (+ 404)
 - Hero slider with Ken Burns motion, design→reality comparison slider, interactive budget planner, video showcase

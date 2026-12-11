@@ -14,9 +14,9 @@ import { Picture } from '../picture/picture';
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="container hero__content">
         <nav aria-label="Breadcrumb" class="hero__crumb">
-          <a routerLink="/">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">{{ crumb() }}</span>
+          <a routerLink="/">Home</a><span class="hero__sep" aria-hidden="true">/</span><span aria-current="page">{{ crumb() }}</span>
         </nav>
-        <h1 id="page-title" class="hero__title">{{ title() }}</h1>
+        <h1 id="page-title" class="hero__title" [class.hero__title--compact]="compact()">{{ title() }}</h1>
         @if (intro()) {
           <p class="hero__intro">{{ intro() }}</p>
         }
@@ -55,11 +55,19 @@ import { Picture } from '../picture/picture';
         text-decoration: none;
       }
     }
+    .hero__sep {
+      margin: 0 10px;
+    }
     .hero__title {
       font-family: var(--f-display);
       font-weight: 500;
       font-size: clamp(46px, 6vw, 86px);
       line-height: 1;
+    }
+    .hero__title--compact {
+      font-size: clamp(34px, 4.2vw, 58px);
+      line-height: 1.08;
+      max-width: 900px;
     }
     .hero__intro {
       max-width: 560px;
@@ -74,4 +82,6 @@ export class PageHero {
   readonly crumb = input.required<string>();
   readonly image = input.required<ImageRef>();
   readonly intro = input<string>();
+  /** Smaller headline for long titles (guides). */
+  readonly compact = input(false);
 }

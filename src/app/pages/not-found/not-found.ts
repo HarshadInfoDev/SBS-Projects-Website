@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo.service';
 
@@ -39,7 +38,8 @@ import { SeoService } from '../../core/seo.service';
 })
 export class NotFoundPage {
   constructor() {
-    inject(SeoService).set({ title: 'Page not found', description: 'The page you were looking for could not be found.', path: '/404' });
-    inject(Meta).updateTag({ name: 'robots', content: 'noindex' });
+    const seo = inject(SeoService);
+    seo.set({ title: 'Page not found | SBS PROJECTS', description: 'The page you were looking for could not be found.', path: '/' });
+    seo.noindex();
   }
 }

@@ -40,10 +40,11 @@ export class ContactPage {
 
   constructor() {
     inject(SeoService).set({
-      title: 'Contact Us',
+      title: 'Contact SBS PROJECTS | Interior Designer, Chandlodiya & Gota',
       description:
-        'Call +91 97251 16224 or +91 70481 22013, WhatsApp, or email contactsbsprojects@gmail.com. Office in Chandlodiya and factory in Gota, Ahmedabad.',
-      path: '/contact',
+        'Call +91 97251 16224 or WhatsApp SBS PROJECTS. Office in Chandlodiya and furniture factory in Gota, Ahmedabad. Send your interior enquiry today.',
+      path: '/contact/',
+      breadcrumbs: [{ name: 'Contact', path: '/contact/' }],
     });
   }
 }

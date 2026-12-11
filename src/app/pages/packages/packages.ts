@@ -30,10 +30,21 @@ export class PackagesPage {
 
   constructor() {
     inject(SeoService).set({
-      title: 'Interior Design Packages',
+      title: 'Interior Design Packages & Cost in Ahmedabad | SBS PROJECTS',
       description:
-        'Compare SBS PROJECTS interior packages — Essential, Signature and Turnkey Luxe — with inclusions, a budget planner and answers to common questions.',
-      path: '/packages',
+        'Compare SBS PROJECTS interior packages for Ahmedabad homes, see what each includes, and estimate a budget for your 2BHK or 3BHK with our planner.',
+      path: '/packages/',
+      breadcrumbs: [{ name: 'Packages', path: '/packages/' }],
+      schema: [
+        {
+          '@type': 'FAQPage',
+          mainEntity: PACKAGE_FAQS.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+          })),
+        },
+      ],
     });
   }
 }
