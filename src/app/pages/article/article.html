@@ -1,0 +1,65 @@
+@if (article(); as a) {
+  <app-page-hero [title]="a.title" crumb="Ideas & Guides" [image]="a.image" [compact]="true" />
+
+  <article class="container section article">
+    <div class="article__meta">
+      <span>{{ a.category }}</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ a.readMinutes }} min read</span>
+      <span aria-hidden="true">·</span>
+      <span>Updated <time [attr.datetime]="a.updated">{{ date() }}</time></span>
+      <span aria-hidden="true">·</span>
+      <span>By the SBS PROJECTS team</span>
+    </div>
+
+    <p class="article__intro">{{ a.intro }}</p>
+
+    @for (s of a.sections; track s.heading) {
+      <section class="article__section">
+        <h2>{{ s.heading }}</h2>
+        @for (p of s.paragraphs ?? []; track $index) {
+          <p>{{ p }}</p>
+        }
+        @if (s.list?.length) {
+          <ul>
+            @for (item of s.list; track $index) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    <aside class="article__next" aria-labelledby="next-title">
+      <h2 id="next-title" class="article__next-title">Next steps</h2>
+      <ul>
+        @for (r of a.related; track r.path) {
+          <li><a [routerLink]="r.path">{{ r.label }} →</a></li>
+        }
+      </ul>
+    </aside>
+
+    <app-share-links [url]="url()" [title]="a.title" />
+  </article>
+
+  <section class="band-beige" aria-labelledby="more-title">
+    <div class="container section more">
+      <h2 class="h2 h2--md" id="more-title">More guides</h2>
+      <ul class="more__list">
+        @for (o of others(); track o.slug) {
+          <li>
+            <a [routerLink]="['/ideas', o.slug]">
+              <span class="more__cat">{{ o.category }}</span>
+              <span class="more__t">{{ o.title }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <app-cta-band title="Planning your own space? Talk to our team." tone="dark">
+    <a routerLink="/contact" class="btn btn--gold">Book a site visit</a>
+    <a [href]="whatsapp()" target="_blank" rel="noopener" class="btn btn--light">WhatsApp us</a>
+  </app-cta-band>
+}

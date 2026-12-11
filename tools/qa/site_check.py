@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4300'
 OUT = os.environ.get('QA_OUT', 'qa-output')
 os.makedirs(OUT, exist_ok=True)
-PAGES = ['/', '/about/', '/services/', '/projects/', '/packages/', '/gallery/', '/contact/']
+PAGES = ['/', '/about/', '/services/', '/projects/', '/packages/', '/gallery/', '/contact/', '/ideas/', '/ideas/2bhk-3bhk-interior-design-ahmedabad/', '/ideas/modular-kitchen-design-guide/', '/ideas/interior-design-budget-guide/', '/ideas/office-interior-design-checklist/']
 VIEWS = {'desktop': (1440, 900), 'tablet': (834, 1112), 'mobile': (390, 844)}
 results = []
 
@@ -65,7 +65,7 @@ with sync_playwright() as p:
                 print(f'   perf {path}: TTFB {perf["ttfb"]}ms · DOMContentLoaded {perf["dcl"]}ms · load {perf["load"]}ms · transferred {perf["kb"]} KB')
             # force reveal so screenshots show everything
             page.evaluate("document.querySelectorAll('.reveal-pending').forEach(e=>{e.classList.remove('reveal-pending')})")
-            name = (path.strip('/') or 'home')
+            name = (path.strip('/').replace('/', '-') or 'home')
             page.screenshot(path=f'{OUT}/{vname}-{name}.png', full_page=True)
         ok(f'[{vname}] no console errors', not errors, '; '.join(errors[:5]))
         ctx.close()
@@ -170,6 +170,17 @@ with sync_playwright() as p:
     # contact map loads on demand
     page.locator('.map__load').first.click(); page.wait_for_timeout(200)
     ok('map iframe loads on click', page.locator('app-map-embed iframe').count() == 1)
+
+    # guides
+    page.goto(BASE + '/ideas/', wait_until='networkidle')
+    ok('ideas lists 4 guides', page.locator('.grid > li').count() == 4)
+    page.locator('.grid a').first.click(); page.wait_for_timeout(500)
+    ok('guide opens from list', '/ideas/2bhk-3bhk-interior-design-ahmedabad/' in page.url, page.url)
+    ok('guide has share links', page.locator('app-share-links a').count() == 3)
+    ok('guide has next-step links', page.locator('.article__next a').count() >= 2)
+    page.locator('.more__list a').first.click(); page.wait_for_timeout(500)
+    ok('more guides navigates', '/ideas/' in page.url and '2bhk' not in page.url, page.url)
+    ok('internal links end with /', page.evaluate("[...document.querySelectorAll('a[href^=\"/\"]')].every(a => a.getAttribute('href').endsWith('/') || a.getAttribute('href').includes('#') || a.getAttribute('href').includes('?'))"))
 
     # 404
     page.goto(BASE + '/does-not-exist', wait_until='networkidle')

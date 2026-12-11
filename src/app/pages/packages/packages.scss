@@ -100,3 +100,14 @@
 .lead {
   max-width: 620px;
 }
+
+.guide-link {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--c-text);
+
+  a {
+    font-weight: 600;
+  }
+}

@@ -8,5 +8,7 @@ export const routes: Routes = [
   { path: 'packages', loadComponent: () => import('./pages/packages/packages').then((m) => m.PackagesPage) },
   { path: 'gallery', loadComponent: () => import('./pages/gallery/gallery').then((m) => m.GalleryPage) },
   { path: 'contact', loadComponent: () => import('./pages/contact/contact').then((m) => m.ContactPage) },
+  { path: 'ideas', loadComponent: () => import('./pages/ideas/ideas').then((m) => m.IdeasPage) },
+  { path: 'ideas/:slug', loadComponent: () => import('./pages/article/article').then((m) => m.ArticlePage) },
   { path: '**', loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundPage) },
 ];

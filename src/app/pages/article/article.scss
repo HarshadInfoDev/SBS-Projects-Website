@@ -1,0 +1,142 @@
+.article {
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.article__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--c-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.article__intro {
+  font-family: var(--f-display);
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.45;
+  color: var(--c-charcoal);
+}
+
+.article__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h2 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: clamp(28px, 2.6vw, 36px);
+    line-height: 1.15;
+  }
+
+  p,
+  li {
+    font-size: 17px;
+    line-height: 1.85;
+    color: var(--c-text);
+  }
+
+  ul {
+    padding-left: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  li {
+    position: relative;
+    padding-left: 28px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.9em;
+      width: 16px;
+      height: 1px;
+      background: var(--c-gold-line);
+    }
+  }
+}
+
+.article__next {
+  border-top: 1px solid var(--c-sand);
+  border-bottom: 1px solid var(--c-sand);
+  padding: 24px 0;
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  a {
+    font-weight: 600;
+    color: var(--c-charcoal);
+  }
+}
+
+.article__next-title {
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--c-gold-deep);
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.more__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 20px;
+
+  a {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    background: var(--c-ivory);
+    color: var(--c-charcoal);
+    text-decoration: none;
+    transition: transform 0.4s var(--ease);
+
+    &:hover {
+      transform: translateY(-4px);
+      color: var(--c-charcoal);
+    }
+  }
+}
+
+.more__cat {
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--c-gold-deep);
+}
+
+.more__t {
+  font-family: var(--f-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
