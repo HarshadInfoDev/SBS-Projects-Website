@@ -24,7 +24,11 @@
     }
     <div class="btn-row hero__actions">
       <a routerLink="/contact" class="btn btn--gold">Book a consultation</a>
-      <a routerLink="/projects" class="btn btn--light">View our projects</a>
+      @if (hasProjects) {
+        <a routerLink="/projects" class="btn btn--light">View our projects</a>
+      } @else {
+        <a routerLink="/services" class="btn btn--light">View our services</a>
+      }
     </div>
   </div>
 

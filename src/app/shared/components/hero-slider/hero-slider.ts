@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, comput
 import { RouterLink } from '@angular/router';
 import { HERO_SLIDES } from '../../../data/content.data';
 import { VIDEOS } from '../../../data/media.config';
+import { VISIBLE_PROJECTS } from '../../../data/visible-content';
 import { Picture } from '../picture/picture';
 
 /** Homepage hero: cross-fading photo slides with slow Ken Burns motion, autoplay and manual controls. */
@@ -20,6 +21,7 @@ import { Picture } from '../picture/picture';
 })
 export class HeroSlider {
   protected readonly slides = HERO_SLIDES;
+  protected readonly hasProjects = VISIBLE_PROJECTS.length > 0;
   protected readonly video = VIDEOS.heroBackground;
   protected readonly active = signal(0);
   protected readonly paused = signal(false);

@@ -1,7 +1,7 @@
 <form [id]="idPrefix() + '-form'" class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-label="Enquiry form">
   @switch (status()) {
     @case ('sent') {
-      <div class="form__msg form__msg--ok" role="status">
+      <div class="form__msg form__msg--ok" tabindex="-1" role="status">
         <app-icon name="check" [size]="20" />
         <span>
           <strong>Thank you{{ sentName() ? ', ' + sentName() : '' }} — we've received your enquiry.</strong>
@@ -11,7 +11,7 @@
       </div>
     }
     @case ('whatsapp') {
-      <div class="form__msg form__msg--info" role="status">
+      <div class="form__msg form__msg--info" tabindex="-1" role="status">
         <app-icon name="whatsapp" [size]="20" [stroke]="1.7" />
         <span>
           <strong>Almost done — please tap “Send” in WhatsApp</strong> so your enquiry reaches us.
@@ -22,7 +22,7 @@
       </div>
     }
     @case ('error') {
-      <div class="form__msg form__msg--err" role="alert">
+      <div class="form__msg form__msg--err" tabindex="-1" role="alert">
         <span>
           <strong>Sorry, your enquiry couldn't be sent right now.</strong> Your details are still filled in —
           please <a [href]="lastWhatsapp()" target="_blank" rel="noopener">send them on WhatsApp</a> or call
@@ -115,5 +115,12 @@
       Or send on WhatsApp <app-icon name="arrow-right" [size]="16" />
     </a>
   </div>
-  <p class="form__note">Your details are only used to respond to your enquiry.</p>
+  <p class="form__note">
+    @if (emailDelivery) {
+      Your details are emailed to us through Web3Forms, our form service. This website does not store them.
+    } @else {
+      “Send enquiry” opens WhatsApp with these details filled in, so WhatsApp handles them under its own privacy terms. We
+      receive them only when you tap Send there. This website does not store them.
+    }
+  </p>
 </form>

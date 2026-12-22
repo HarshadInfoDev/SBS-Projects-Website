@@ -5,12 +5,13 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { imageSrcset, imageUrl } from '../../../core/image-loader';
+import { imageSrcset, imageUrl, isStockPhoto } from '../../../core/image-loader';
 import { ImageRef } from '../../../data/models';
 
 /**
  * A photo that fills its positioned parent.
  * - With `image.src`: an optimised, responsive, lazy-loaded image.
+ * - A stock photo always carries a visible "Illustrative photo" label; your own photos do not.
  * - Without `src`, or if the photo fails to load: a clearly labelled placeholder in brand tones.
  */
 @Component({
@@ -22,13 +23,16 @@ import { ImageRef } from '../../../data/models';
         [src]="src()"
         [attr.srcset]="srcset()"
         [sizes]="sizes()"
-        [alt]="image().alt"
+        [alt]="alt()"
         [attr.loading]="priority() ? 'eager' : 'lazy'"
         [attr.fetchpriority]="priority() ? 'high' : null"
         decoding="async"
         [style.background]="image().tone ?? '#d5c9b6'"
         (error)="failed.set(true)"
       />
+      @if (stock()) {
+        <span class="stock" [attr.data-at]="labelCorner() ? 'top-right' : stockLabelAt()" aria-hidden="true">Illustrative photo</span>
+      }
     } @else {
       <div
         class="placeholder"
@@ -54,6 +58,32 @@ import { ImageRef } from '../../../data/models';
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+    .stock {
+      position: absolute;
+      z-index: 1;
+      padding: 4px 8px;
+      background: rgba(30, 29, 27, 0.82);
+      color: #f7f3ec;
+      font-family: var(--f-body);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.3px;
+      text-transform: none;
+      pointer-events: none;
+    }
+    .stock[data-at^='top'] {
+      top: 12px;
+    }
+    .stock[data-at^='bottom'] {
+      bottom: 12px;
+    }
+    .stock[data-at$='left'] {
+      left: 12px;
+    }
+    .stock[data-at$='right'] {
+      right: 12px;
     }
     .placeholder {
       position: absolute;
@@ -87,8 +117,13 @@ export class Picture {
   /** Put the placeholder label in the top-right corner (banners with text over them). */
   readonly labelCorner = input(false);
 
+  /** Corner for the stock-photo label, away from other text on the photo. */
+  readonly stockLabelAt = input<'top-left' | 'bottom-left' | 'bottom-right'>('top-left');
+
   protected readonly failed = signal(false);
   protected readonly showImage = computed(() => !!this.image().src && !this.failed());
+  protected readonly stock = computed(() => isStockPhoto(this.image().src));
+  protected readonly alt = computed(() => (this.stock() ? `Illustrative photo: ${this.image().alt}` : this.image().alt));
   protected readonly src = computed(() => imageUrl(this.image().src ?? '', 1600));
   protected readonly srcset = computed(() => imageSrcset(this.image().src ?? ''));
 }

@@ -103,13 +103,13 @@ export const ARTICLES: Article[] = [
       {
         heading: 'Where to start',
         paragraphs: [
-          'If you have just got possession, start with a site visit and measurement. You can also try our budget planner to see an indicative range for your flat size before speaking to us.',
+          'If you have just got possession, start with a site visit and measurement. You can also try our budget planner to see how flat size and finish change an example budget before speaking to us.',
         ],
       },
     ],
     related: [
       { label: 'Interior design budget: how a quote is built', path: '/ideas/interior-design-budget-guide/' },
-      { label: 'Compare interior packages', path: '/packages/' },
+      { label: 'Interior quotes and budget planner', path: '/packages/' },
       { label: 'See residential projects', path: '/projects/' },
     ],
   },
@@ -213,7 +213,7 @@ export const ARTICLES: Article[] = [
         heading: 'Per-square-foot packages vs itemised quotes',
         paragraphs: [
           'A per-sq-ft package is quick to understand and useful for an early budget. An itemised quote lists every unit, material and service separately, so you can see exactly what you are paying for and adjust it. We use packages as a starting point and always confirm with an itemised quotation after measuring the site.',
-          'Our package rates and budget planner on this website currently show sample figures for illustration; your quotation is based on your actual site.',
+          'The budget planner on this website currently shows example figures for illustration only; your quotation is based on your actual site.',
         ],
       },
       {
@@ -238,12 +238,12 @@ export const ARTICLES: Article[] = [
       {
         heading: 'Getting your number',
         paragraphs: [
-          'Use the budget planner on our Packages page for a quick range, then book a site visit. After measuring, we share an itemised quotation so you can make decisions line by line.',
+          'Try the budget planner on our Packages page to see how size and finish change an example budget, then book a site visit. After measuring, we share an itemised quotation so you can make decisions line by line.',
         ],
       },
     ],
     related: [
-      { label: 'Compare packages and try the budget planner', path: '/packages/' },
+      { label: 'Interior quotes and budget planner', path: '/packages/' },
       { label: '2BHK and 3BHK planning guide', path: '/ideas/2bhk-3bhk-interior-design-ahmedabad/' },
       { label: 'Book a site visit', path: '/contact/' },
     ],

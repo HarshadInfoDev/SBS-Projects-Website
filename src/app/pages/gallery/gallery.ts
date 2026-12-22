@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { isStockPhoto } from '../../core/image-loader';
 import { SeoService } from '../../core/seo.service';
 import { GALLERY, GALLERY_FILTERS } from '../../data/gallery.data';
 import { MEDIA } from '../../data/media.config';
@@ -18,6 +19,7 @@ import { Picture } from '../../shared/components/picture/picture';
 export class GalleryPage {
   protected readonly media = MEDIA;
   protected readonly filters = GALLERY_FILTERS;
+  protected readonly isStock = GALLERY.some((g) => isStockPhoto(g.image.src));
   protected readonly active = signal<string>('all');
   protected readonly visible = computed(() =>
     GALLERY.filter((g) => this.active() === 'all' || g.category === this.active()),
@@ -28,7 +30,7 @@ export class GalleryPage {
     inject(SeoService).set({
       title: 'Home Interior Design Ideas Gallery | SBS PROJECTS',
       description:
-        'Living room, bedroom, modular kitchen and office interior ideas from SBS PROJECTS, Ahmedabad. Tap any photo to view it full screen.',
+        'Living room, bedroom, modular kitchen and office interior ideas for inspiration from SBS PROJECTS, Ahmedabad. Tap any photo to view it full screen.',
       path: '/gallery/',
       breadcrumbs: [{ name: 'Gallery', path: '/gallery/' }],
     });

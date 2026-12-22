@@ -33,7 +33,7 @@
     <aside class="article__next" aria-labelledby="next-title">
       <h2 id="next-title" class="article__next-title">Next steps</h2>
       <ul>
-        @for (r of a.related; track r.path) {
+        @for (r of related(); track r.path) {
           <li><a [routerLink]="r.path">{{ r.label }} →</a></li>
         }
       </ul>

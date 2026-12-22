@@ -54,40 +54,47 @@
 </section>
 
 <!-- Featured projects -->
-<section class="band-dark" aria-labelledby="featured-title">
-  <div class="container section">
-    <div class="section-head" appReveal>
-      <div class="section-head__text">
-        <span class="eyebrow">Featured projects</span>
-        <h2 class="h2" id="featured-title">Spaces we have planned, built and handed over.</h2>
+@if (featured.length) {
+  <section class="band-dark" aria-labelledby="featured-title">
+    <div class="container section">
+      <div class="section-head" appReveal>
+        <div class="section-head__text">
+          <span class="eyebrow">Featured projects</span>
+          <h2 class="h2" id="featured-title">
+            {{ projectsAreSample ? 'Sample project cards, for preview only.' : 'Spaces we have planned, built and handed over.' }}
+          </h2>
+        </div>
+        <a routerLink="/projects" class="link-underline">View portfolio →</a>
       </div>
-      <a routerLink="/projects" class="link-underline">View portfolio →</a>
+      <div class="featured" appReveal>
+        @for (p of featured; track p.id; let i = $index) {
+          <app-project-card
+            [class.featured__lead]="i === 0"
+            [project]="p"
+            variant="overlay"
+            [sizes]="i === 0 ? '(max-width: 1060px) 100vw, 58vw' : '(max-width: 1060px) 100vw, 40vw'"
+            (open)="lightboxIndex.set(i)"
+          />
+        }
+      </div>
     </div>
-    <div class="featured" appReveal>
-      @for (p of featured; track p.id; let i = $index) {
-        <app-project-card
-          [class.featured__lead]="i === 0"
-          [project]="p"
-          variant="overlay"
-          [sizes]="i === 0 ? '(max-width: 1060px) 100vw, 58vw' : '(max-width: 1060px) 100vw, 40vw'"
-          (open)="lightboxIndex.set(i)"
-        />
-      }
-    </div>
-  </div>
-</section>
-<app-lightbox [items]="featuredLightbox" [(index)]="lightboxIndex" />
+  </section>
+  <app-lightbox [items]="featuredLightbox" [(index)]="lightboxIndex" />
+}
 
 <!-- Design to reality (new) -->
 <section class="container section transform" aria-labelledby="transform-title">
   <div class="section-head section-head--center" appReveal>
     <div class="section-head__text">
       <span class="eyebrow">From design to reality</span>
-      <h2 class="h2" id="transform-title">Drag to see the plan become a home.</h2>
+      <h2 class="h2" id="transform-title">{{ transformIsStock ? 'Drag to compare a plan with a finished room.' : 'Drag to see the plan become a home.' }}</h2>
+      @if (transformIsStock) {
+        <p class="lead">Illustrative photos, not a project by SBS PROJECTS.</p>
+      }
     </div>
   </div>
   <div appReveal>
-    <app-before-after [before]="media.transformBefore" [after]="media.transformAfter" beforeLabel="Design" afterLabel="Delivered" />
+    <app-before-after [before]="media.transformBefore" [after]="media.transformAfter" beforeLabel="Design" [afterLabel]="transformIsStock ? 'Finished room' : 'Delivered'" />
   </div>
 </section>
 
@@ -106,7 +113,11 @@
         <li class="chip">{{ c }}</li>
       }
     </ul>
-    <a routerLink="/projects" [queryParams]="{ category: 'residential' }" class="link-underline">See residential work →</a>
+    @if (featured.length) {
+      <a routerLink="/projects" [queryParams]="{ category: 'residential' }" class="link-underline">See residential work →</a>
+    } @else {
+      <a routerLink="/services" fragment="interior-design" class="link-underline">Interior design service →</a>
+    }
   </div>
 </section>
 
@@ -124,7 +135,11 @@
         <li class="chip">{{ c }}</li>
       }
     </ul>
-    <a routerLink="/projects" [queryParams]="{ category: 'commercial' }" class="link-underline">See commercial work →</a>
+    @if (featured.length) {
+      <a routerLink="/projects" [queryParams]="{ category: 'commercial' }" class="link-underline">See commercial work →</a>
+    } @else {
+      <a routerLink="/services" fragment="turnkey-projects" class="link-underline">Turnkey service →</a>
+    }
   </div>
   <div class="feature__media zoom" appReveal><app-picture [image]="media.commercial" sizes="(max-width: 1060px) 100vw, 50vw" /></div>
 </section>
@@ -158,19 +173,31 @@
 <section class="container section" aria-labelledby="packages-title">
   <div class="section-head section-head--center" appReveal>
     <div class="section-head__text">
-      <span class="eyebrow">Interior design packages</span>
-      <h2 class="h2" id="packages-title">Clear packages, so you know what's included.</h2>
-      @if (packagesAreSample) {
-        <span class="notice">Sample pricing — to be confirmed by SBS Projects</span>
+      @if (showPackages) {
+          <span class="eyebrow">Interior design packages</span>
+          <h2 class="h2" id="packages-title">Clear packages, so you know what's included.</h2>
+        } @else {
+          <span class="eyebrow">Interior design quotes</span>
+          <h2 class="h2" id="packages-title">Contact us for a quote.</h2>
+          <p class="lead">
+            After a site visit and measurement we prepare an itemised quotation based on your area, chosen materials and
+            finishes.
+          </p>
+          <a routerLink="/contact" class="btn btn--dark">Request a quote</a>
+        }
+        @if (showPackages && packagesAreSample) {
+          <span class="notice">Sample pricing — to be confirmed by SBS Projects</span>
+        }
+      </div>
+    </div>
+    @if (showPackages) {
+    <div class="packages">
+      @for (p of packages; track p.id) {
+        <app-package-card [pkg]="p" appReveal />
       }
     </div>
-  </div>
-  <div class="packages">
-    @for (p of packages; track p.id) {
-      <app-package-card [pkg]="p" appReveal />
-    }
-  </div>
-  <p class="center-link"><a routerLink="/packages" class="link-underline">Compare all packages →</a></p>
+    <p class="center-link"><a routerLink="/packages" class="link-underline">Compare all packages →</a></p>
+  }
 </section>
 
 <!-- Budget planner (new) -->
@@ -180,9 +207,9 @@
       <div class="section-head" appReveal>
         <div class="section-head__text">
           <span class="eyebrow">Plan your budget</span>
-          <h2 class="h2" id="estimator-title">Get an indicative budget in 10 seconds.</h2>
+          <h2 class="h2" id="estimator-title">{{ ratesAreSample ? 'Try an example budget.' : 'Get an indicative budget in 10 seconds.' }}</h2>
         </div>
-        <p class="muted estimator-note">Choose your space, area and package — then send it to us for an exact quote.</p>
+        <p class="muted estimator-note">{{ ratesAreSample ? 'The figures are examples, not our prices and not a quote. Contact us for a real quote.' : 'Choose your space, area and package — then send it to us for an exact quote.' }}</p>
       </div>
       <div appReveal><app-estimator /></div>
     </div>
@@ -230,9 +257,11 @@
 </section>
 
 <!-- Video (new) -->
-<section class="container video" aria-label="Video" appReveal>
-  <app-video-showcase />
-</section>
+@if (showVideo) {
+  <section class="container video" aria-label="Video" appReveal>
+    <app-video-showcase />
+  </section>
+}
 
 <app-testimonials />
 

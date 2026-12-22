@@ -31,14 +31,18 @@ If a photo is missing or fails to load, the site shows a neat labelled placehold
 ### Adding the YouTube video
 In `media.config.ts` → `VIDEOS.showreel.youtube`, paste the full YouTube link. The player loads only when a visitor presses play.
 
-### Before launch — placeholders to replace
-- Package prices (`[Sample]`) → `packages.data.ts`, then set `PACKAGES_ARE_SAMPLE = false`
-- Budget-planner rates → `estimator.config.ts`, then set `ratesAreSample: false` (or `enabled: false` to hide it)
+### Before launch — samples stay hidden until they are real
+`showSampleContent: false` in `site.config.ts` hides everything that is still a sample. Each part appears by itself once its real content is in place, so the switch can stay `false`:
+
+- Package prices and inclusions → `packages.data.ts`, then set `PACKAGES_ARE_SAMPLE = false`
+- Budget-planner rates → `estimator.config.ts`, then set `ratesAreSample: false` (until then the planner says its figures are examples; `enabled: false` hides it)
 - Testimonials → `content.data.ts`, set `isSample: false`
-- Project names / years / areas → `projects.data.ts`
-- Social media URLs, working hours, `stats` → `site.config.ts`
-- Founder story, mission and vision → `content.data.ts`
-- All stock photos → `media.config.ts`
+- Project names / years / areas → `projects.data.ts` (a project shows when no `[brackets]` are left in it)
+- Social media URLs (icons show for full profile addresses only), working hours, `stats` → `site.config.ts`
+- Founder story; mission and vision (then set `missionVisionAreDrafts: false`) → `content.data.ts`
+- All stock photos → `media.config.ts`. Stock photos carry an "Illustrative photo" label; your own photos do not.
+
+To preview the samples on your own computer, set `showSampleContent: true`. Do not push that change.
 
 ## Enquiry form
 **Recommended setup (2 minutes, free):** go to https://web3forms.com, enter `contactsbsprojects@gmail.com`, and copy the access key they email you into `SITE.enquiry.web3formsAccessKey` in `site.config.ts`. From then on every enquiry is emailed to you instantly (free plan: 250 enquiries/month) and the visitor sees a "we've received your enquiry" confirmation.

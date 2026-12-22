@@ -4,7 +4,10 @@
   <div class="section-head">
     <div class="section-head__text">
       <span class="eyebrow">Inspiration</span>
-      <h2 class="h2" id="gallery-title">Details from our spaces.</h2>
+      <h2 class="h2" id="gallery-title">{{ isStock ? 'Ideas for every room.' : 'Details from our spaces.' }}</h2>
+      @if (isStock) {
+        <p class="lead">Illustrative photos for inspiration, not projects by SBS PROJECTS.</p>
+      }
     </div>
     <app-filter-bar [options]="filters" label="Filter gallery" [(value)]="active" />
   </div>

@@ -4,6 +4,14 @@
  * Values in [square brackets] are placeholders waiting for confirmation.
  */
 export const SITE = {
+  /**
+   * THE switch for unconfirmed content. While false, visitors never see anything that is still a sample:
+   * testimonials, project cards, package prices and inclusions, the video slot, draft mission and vision,
+   * and any text still in [square brackets]. Real content appears by itself once it replaces the sample
+   * (see "Before launch" in README.md). Set to true only to preview the samples on your own computer.
+   */
+  showSampleContent: false as boolean,
+
   name: 'SBS PROJECTS',
   tagline: 'Interiors · Furniture · Turnkey',
   /** Public website address — used for canonical links, sitemap and social previews. */
@@ -43,8 +51,8 @@ export const SITE = {
   ],
 
   /**
-   * Social profiles. Replace each with your page URL (currently the platform's home page).
-   * Set a value to '' to hide that icon.
+   * Social profiles. Replace each with your page URL. An icon stays hidden while its value is ''
+   * or only a platform's home page, as now.
    */
   social: {
     instagram: 'https://www.instagram.com/', // [TO ADD: your Instagram profile URL]
@@ -81,6 +89,25 @@ export const SITE = {
     emailSubject: 'New website enquiry — SBS PROJECTS',
   },
 } as const;
+
+/** Text still waiting for a real value, e.g. '[Confirm hours]'. */
+export const isPlaceholder = (text: string): boolean => /\[[^\]]*\]/.test(text);
+
+/** Whether a piece of content may be shown: always when real, only with the switch on while it is a sample. */
+export const canShow = (isSample: boolean): boolean => SITE.showSampleContent || !isSample;
+
+/** A social URL that is just a platform's home page is a placeholder, not a real profile. */
+export const isRealProfile = (url: string): boolean => !!url && !/^https?:\/\/(www\.)?[^/]+\/?$/.test(url);
+
+/** Social icons for the footer and Contact page: confirmed profiles only. */
+export const SOCIAL_LINKS = (
+  [
+    { icon: 'instagram', label: 'Instagram', url: SITE.social.instagram },
+    { icon: 'facebook', label: 'Facebook', url: SITE.social.facebook },
+    { icon: 'youtube', label: 'YouTube', url: SITE.social.youtube },
+    { icon: 'pinterest', label: 'Pinterest', url: SITE.social.pinterest },
+  ] as const
+).filter((s) => isRealProfile(s.url));
 
 export const whatsappLink = (message: string = SITE.whatsapp.defaultMessage): string =>
   `https://wa.me/${SITE.whatsapp.number}?text=${encodeURIComponent(message)}`;

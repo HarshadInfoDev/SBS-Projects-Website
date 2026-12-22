@@ -9,9 +9,9 @@ import { QuickActions } from './shared/components/quick-actions/quick-actions';
   imports: [RouterOutlet, Header, Footer, QuickActions],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" (click)="skipToMain($event, main)">Skip to content</a>
     <app-header />
-    <main id="main" tabindex="-1">
+    <main #main id="main" tabindex="-1">
       <router-outlet />
     </main>
     <app-footer />
@@ -23,4 +23,10 @@ import { QuickActions } from './shared/components/quick-actions/quick-actions';
     }
   `,
 })
-export class App {}
+export class App {
+  /** With <base href>, a plain "#main" link would leave the current page and open the homepage. */
+  protected skipToMain(event: Event, main: HTMLElement): void {
+    event.preventDefault();
+    main.focus();
+  }
+}

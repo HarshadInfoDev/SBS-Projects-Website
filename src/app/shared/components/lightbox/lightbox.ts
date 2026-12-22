@@ -34,6 +34,7 @@ export class Lightbox {
   readonly index = model<number | null>(null);
 
   private readonly doc = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
   private lastFocus: HTMLElement | null = null;
   private touchX = 0;
@@ -75,6 +76,17 @@ export class Lightbox {
     if (e.key === 'Escape') this.close();
     else if (e.key === 'ArrowRight') this.step(1);
     else if (e.key === 'ArrowLeft') this.step(-1);
+    else if (e.key === 'Tab') this.keepFocusInside(e);
+  }
+
+  /** Tab and Shift+Tab cycle through the viewer's buttons instead of reaching the page behind it. */
+  private keepFocusInside(e: KeyboardEvent): void {
+    const buttons = [...this.host.nativeElement.querySelectorAll('button')];
+    if (!buttons.length) return;
+    const at = buttons.indexOf(this.doc.activeElement as HTMLButtonElement);
+    const next = e.shiftKey ? (at <= 0 ? buttons.length - 1 : at - 1) : (at + 1) % buttons.length;
+    e.preventDefault();
+    buttons[next].focus();
   }
 
   onTouchStart(e: TouchEvent): void {

@@ -51,12 +51,13 @@
 .footer__col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 2px;
   font-size: 14px;
   font-style: normal;
   line-height: 1.6;
 
   a {
+    padding-block: 5px; // comfortable tap height
     color: var(--c-on-dark);
     text-decoration: none;
 
@@ -77,7 +78,7 @@
   color: var(--c-gold);
   font-weight: 700;
   text-transform: uppercase;
-  margin-bottom: 6px;
+  margin-bottom: 11px;
 }
 
 .footer__addr {

@@ -1,28 +1,42 @@
 <app-page-hero title="Our Projects" crumb="Projects" [image]="media.bannerProjects" />
 
-<section class="container section" aria-labelledby="portfolio-title">
-  <div class="section-head">
-    <div class="section-head__text">
-      <span class="eyebrow">Portfolio</span>
-      <h2 class="h2" id="portfolio-title">Selected work across homes and businesses.</h2>
+@if (total === 0) {
+  <section class="container section soon" aria-labelledby="portfolio-title">
+    <span class="eyebrow">Portfolio</span>
+    <h2 class="h2" id="portfolio-title">Our projects will appear here soon.</h2>
+    <p class="lead">Until then, see our services or contact us to talk about your space.</p>
+    <div class="btn-row">
+      <a routerLink="/services" class="btn btn--dark">View our services</a>
+      <a routerLink="/gallery" class="btn btn--outline">Browse ideas</a>
     </div>
-    <app-filter-bar [options]="filters" label="Filter projects" [(value)]="active" />
-  </div>
+  </section>
+} @else {
+  <section class="container section" aria-labelledby="portfolio-title">
+    <div class="section-head">
+      <div class="section-head__text">
+        <span class="eyebrow">Portfolio</span>
+        <h2 class="h2" id="portfolio-title">{{ areSample ? 'Sample project cards, for preview only.' : 'Selected work across homes and businesses.' }}</h2>
+      </div>
+      <app-filter-bar [options]="filters" label="Filter projects" [(value)]="active" />
+    </div>
 
-  <p class="count" aria-live="polite">Showing {{ visible().length }} of {{ total }} projects</p>
+    <p class="count" aria-live="polite">Showing {{ visible().length }} of {{ total }} projects</p>
 
-  <div class="grid">
-    @for (p of visible(); track p.id; let i = $index) {
-      <app-project-card class="grid__item" [project]="p" (open)="lightboxIndex.set(i)" />
-    } @empty {
-      <p class="muted">No projects in this category yet.</p>
+    <div class="grid">
+      @for (p of visible(); track p.id; let i = $index) {
+        <app-project-card class="grid__item" [project]="p" (open)="lightboxIndex.set(i)" />
+      } @empty {
+        <p class="muted">No projects in this category yet.</p>
+      }
+    </div>
+    @if (areSample) {
+      <p class="note">Sample project cards — real project photos, names and details will replace these.</p>
     }
-  </div>
-  <p class="note">Sample project cards — real project photos, names and details will replace these.</p>
-</section>
-<app-lightbox [items]="lightboxItems()" [(index)]="lightboxIndex" />
+  </section>
+  <app-lightbox [items]="lightboxItems()" [(index)]="lightboxIndex" />
+}
 
-<app-cta-band title="Like what you see? Let's plan yours.">
+<app-cta-band [title]="total === 0 || areSample ? 'Planning a home or office? Let\'s talk.' : 'Like what you see? Let\'s plan yours.'">
   <a routerLink="/contact" class="btn btn--dark">Start your project</a>
   <a [href]="whatsapp" target="_blank" rel="noopener" class="btn btn--outline">WhatsApp us</a>
 </app-cta-band>
