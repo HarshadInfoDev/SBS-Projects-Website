@@ -21,6 +21,8 @@ def ignorable(msg):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
+    samples = False  # True when SITE.showSampleContent is on
+    texts = {}
     for vname, (w, h) in VIEWS.items():
         ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1)
         page = ctx.new_page()
@@ -36,6 +38,10 @@ with sync_playwright() as p:
             # horizontal overflow check
             sw = page.evaluate('document.documentElement.scrollWidth')
             ok(f'[{vname}] {path} no horizontal scroll', sw <= w + 1, f'scrollWidth={sw}')
+            if vname == 'mobile':
+                text = page.evaluate("() => { const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach((e) => e.remove()); return c.textContent; }")
+                samples = samples or 'Sample project cards' in text
+                texts[path] = text
             ok(f'[{vname}] {path} has one h1', page.locator('h1').count() == 1, str(page.locator('h1').count()))
             if vname == 'desktop':
                 # scroll through the page so lazy images load, then audit every image
@@ -69,6 +75,11 @@ with sync_playwright() as p:
             page.screenshot(path=f'{OUT}/{vname}-{name}.png', full_page=True)
         ok(f'[{vname}] no console errors', not errors, '; '.join(errors[:5]))
         ctx.close()
+
+    if not samples:
+        for path, text in texts.items():
+            left = [w for w in ('[', 'Sample', 'coming soon', 'Most chosen') if w in text]
+            ok(f'{path} shows no placeholders or samples', not left, str(left))
 
     # ---------- Functional checks ----------
     ctx = b.new_context(viewport={'width': 1440, 'height': 900})
@@ -104,16 +115,17 @@ with sync_playwright() as p:
     href = page.locator('.est__result a').get_attribute('href')
     ok('estimator WhatsApp link prefilled', href.startswith('https://wa.me/919725116224?text=') and '2%20BHK' in href, href[:80])
 
-    # testimonials
-    t1 = page.locator('.t__quote').inner_text()
-    page.get_by_label('Next testimonial').click(); page.wait_for_timeout(100)
-    ok('testimonial next', page.locator('.t__quote').inner_text() != t1)
+    if samples:
+        # testimonials
+        t1 = page.locator('.t__quote').inner_text()
+        page.get_by_label('Next testimonial').click(); page.wait_for_timeout(100)
+        ok('testimonial next', page.locator('.t__quote').inner_text() != t1)
 
-    # featured lightbox
-    page.locator('.featured app-project-card').first.click(); page.wait_for_timeout(200)
-    ok('featured lightbox opens', page.locator('.lb').count() == 1)
-    page.keyboard.press('Escape'); page.wait_for_timeout(200)
-    ok('lightbox closes on Esc', page.locator('.lb').count() == 0)
+        # featured lightbox
+        page.locator('.featured app-project-card').first.click(); page.wait_for_timeout(200)
+        ok('featured lightbox opens', page.locator('.lb').count() == 1)
+        page.keyboard.press('Escape'); page.wait_for_timeout(200)
+        ok('lightbox closes on Esc', page.locator('.lb').count() == 0)
 
     # form validation (home)
     page.locator('#home-form button[type=submit]').click(); page.wait_for_timeout(200)
@@ -136,12 +148,13 @@ with sync_playwright() as p:
 
     # projects filters
     page.goto(BASE + '/projects/', wait_until='networkidle')
-    ok('projects all = 9', page.locator('app-project-card').count() == 9)
-    for label, n in [('Residential', 3), ('Commercial', 2), ('Kitchen', 2), ('Bedroom', 2), ('All', 9)]:
-        page.locator('.filters__btn', has_text=label).click(); page.wait_for_timeout(150)
-        ok(f'projects filter {label} = {n}', page.locator('app-project-card').count() == n, str(page.locator('app-project-card').count()))
-    page.goto(BASE + '/projects?category=commercial', wait_until='networkidle')
-    ok('projects ?category=commercial preselects', page.locator('app-project-card').count() == 2)
+    if samples:
+        ok('projects all = 9', page.locator('app-project-card').count() == 9)
+        for label, n in [('Residential', 3), ('Commercial', 2), ('Kitchen', 2), ('Bedroom', 2), ('All', 9)]:
+            page.locator('.filters__btn', has_text=label).click(); page.wait_for_timeout(150)
+            ok(f'projects filter {label} = {n}', page.locator('app-project-card').count() == n, str(page.locator('app-project-card').count()))
+        page.goto(BASE + '/projects?category=commercial', wait_until='networkidle')
+        ok('projects ?category=commercial preselects', page.locator('app-project-card').count() == 2)
 
     # gallery
     page.goto(BASE + '/gallery/', wait_until='networkidle')
@@ -158,12 +171,14 @@ with sync_playwright() as p:
 
     # packages FAQ + table
     page.goto(BASE + '/packages/', wait_until='networkidle')
-    ok('comparison table rows', page.locator('table tbody tr').count() == 10)
+    if samples:
+        ok('comparison table rows', page.locator('table tbody tr').count() == 10)
     btns = page.locator('.acc__btn')
     btns.nth(2).click(); page.wait_for_timeout(200)
     ok('FAQ opens item 3', btns.nth(2).get_attribute('aria-expanded') == 'true' and btns.nth(0).get_attribute('aria-expanded') == 'false')
-    page.locator('app-package-card a', has_text='Enquire').nth(1).click(); page.wait_for_timeout(400)
-    ok('package enquire → contact prefilled', 'package=Signature' in page.url and 'Signature' in page.input_value('#contact-msg'), page.url)
+    if samples:
+        page.locator('app-package-card a', has_text='Enquire').nth(1).click(); page.wait_for_timeout(400)
+        ok('package enquire → contact prefilled', 'package=Signature' in page.url and 'Signature' in page.input_value('#contact-msg'), page.url)
 
     # services enquire → contact type preset
     page.goto(BASE + '/services/', wait_until='networkidle')

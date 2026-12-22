@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { SeoService } from '../../core/seo.service';
 import { MEDIA } from '../../data/media.config';
-import { SITE, whatsappLink } from '../../data/site.config';
+import { SITE, SOCIAL_LINKS, whatsappLink } from '../../data/site.config';
+import { VISIBLE_HOURS } from '../../data/visible-content';
 import { EnquiryForm } from '../../shared/components/enquiry-form/enquiry-form';
 import { Icon } from '../../shared/components/icon/icon';
 import { MapEmbed } from '../../shared/components/map-embed/map-embed';
@@ -22,21 +23,13 @@ export class ContactPage {
   readonly package = input<string>();
 
   protected readonly site = SITE;
+  protected readonly hours = VISIBLE_HOURS;
   protected readonly media = MEDIA;
   protected readonly whatsapp = whatsappLink();
   protected readonly presetMessage = computed(() =>
     this.package() ? `I'm interested in the ${this.package()} package.` : null,
   );
-  protected readonly socials = (
-    [
-      ['instagram', 'Instagram', SITE.social.instagram],
-      ['facebook', 'Facebook', SITE.social.facebook],
-      ['youtube', 'YouTube', SITE.social.youtube],
-      ['pinterest', 'Pinterest', SITE.social.pinterest],
-    ] as const
-  )
-    .filter(([, , url]) => !!url)
-    .map(([icon, label, url]) => ({ icon, label, url }));
+  protected readonly socials = SOCIAL_LINKS;
 
   constructor() {
     inject(SeoService).set({

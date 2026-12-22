@@ -18,7 +18,7 @@
     </div>
 
     <fieldset class="est__group">
-      <legend>3 · Package</legend>
+      <legend>{{ showPackages ? '3 · Package' : '3 · Example finish level' }}</legend>
       <div class="est__chips">
         @for (p of packages; track p.id) {
           <button type="button" class="est__chip" [class.is-active]="pkg() === p.id" [attr.aria-pressed]="pkg() === p.id"
@@ -29,15 +29,15 @@
   </div>
 
   <div class="est__result" aria-live="polite">
-    <span class="est__label">Indicative budget</span>
+    <span class="est__label">{{ cfg.ratesAreSample ? 'Example only, not a quote' : 'Indicative budget' }}</span>
     <p class="est__value">{{ range().min }} <span>–</span> {{ range().max }}</p>
-    <p class="est__summary">{{ typeLabel() }} · {{ area() }} sq ft · {{ pkgName() }} package</p>
+    <p class="est__summary">{{ typeLabel() }} · {{ area() }} sq ft · {{ pkgName() }} {{ showPackages ? 'package' : 'level' }}</p>
     <a class="btn btn--gold" [href]="quoteLink()" target="_blank" rel="noopener">
-      <app-icon name="whatsapp" [size]="18" [stroke]="1.7" /> Get an exact quote
+      <app-icon name="whatsapp" [size]="18" [stroke]="1.7" /> {{ cfg.ratesAreSample ? 'Ask us for a real quote' : 'Get an exact quote' }}
     </a>
     <p class="est__fine">
       @if (cfg.ratesAreSample) {
-        <strong>Sample rates for demonstration.</strong>
+        <strong>These are example figures, not SBS PROJECTS prices.</strong>
       }
       Final cost depends on site measurements, materials and finishes.
     </p>

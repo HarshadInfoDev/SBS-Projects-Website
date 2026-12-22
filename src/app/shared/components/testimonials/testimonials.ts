@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { TESTIMONIALS } from '../../../data/content.data';
+import { VISIBLE_TESTIMONIALS } from '../../../data/visible-content';
 import { Icon } from '../icon/icon';
 
 @Component({
@@ -7,35 +7,37 @@ import { Icon } from '../icon/icon';
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="band-dark" aria-labelledby="testimonials-title" aria-roledescription="carousel">
-      <div class="container t">
-        <span class="eyebrow" id="testimonials-title">Client stories</span>
-        <svg class="t__mark" aria-hidden="true" width="44" height="34" viewBox="0 0 44 34" fill="currentColor">
-          <path d="M0 34V20C0 9 6 2 17 0l2 4c-6 2-9 6-9 12h8v18zm25 0V20c0-11 6-18 17-20l2 4c-6 2-9 6-9 12h8v18z" />
-        </svg>
-        @for (t of [current()]; track index()) {
-          <figure class="t__fig">
-            <blockquote class="t__quote">“{{ t.quote }}”</blockquote>
-            <figcaption class="t__who">
-              <span class="t__name">{{ t.name }}</span>
-              <span class="t__meta">{{ t.isSample ? 'Sample · ' : '' }}{{ t.meta }}</span>
-            </figcaption>
-          </figure>
-        }
-        <div class="t__nav">
-          <button type="button" aria-label="Previous testimonial" (click)="step(-1)">
-            <app-icon name="arrow-left" [size]="20" />
-          </button>
-          <span aria-live="polite">{{ index() + 1 }} / {{ items.length }}</span>
-          <button type="button" aria-label="Next testimonial" (click)="step(1)">
-            <app-icon name="arrow-right" [size]="20" />
-          </button>
+    @if (items.length) {
+      <section class="band-dark" aria-labelledby="testimonials-title" aria-roledescription="carousel">
+        <div class="container t">
+          <span class="eyebrow" id="testimonials-title">Client stories</span>
+          <svg class="t__mark" aria-hidden="true" width="44" height="34" viewBox="0 0 44 34" fill="currentColor">
+            <path d="M0 34V20C0 9 6 2 17 0l2 4c-6 2-9 6-9 12h8v18zm25 0V20c0-11 6-18 17-20l2 4c-6 2-9 6-9 12h8v18z" />
+          </svg>
+          @for (t of [current()]; track index()) {
+            <figure class="t__fig">
+              <blockquote class="t__quote">“{{ t.quote }}”</blockquote>
+              <figcaption class="t__who">
+                <span class="t__name">{{ t.name }}</span>
+                <span class="t__meta">{{ t.isSample ? 'Sample · ' : '' }}{{ t.meta }}</span>
+              </figcaption>
+            </figure>
+          }
+          <div class="t__nav">
+            <button type="button" aria-label="Previous testimonial" (click)="step(-1)">
+              <app-icon name="arrow-left" [size]="20" />
+            </button>
+            <span aria-live="polite">{{ index() + 1 }} / {{ items.length }}</span>
+            <button type="button" aria-label="Next testimonial" (click)="step(1)">
+              <app-icon name="arrow-right" [size]="20" />
+            </button>
+          </div>
+          @if (hasSamples) {
+            <p class="t__note">Sample testimonials — replace with real client reviews before launch.</p>
+          }
         </div>
-        @if (hasSamples) {
-          <p class="t__note">Sample testimonials — replace with real client reviews before launch.</p>
-        }
-      </div>
-    </section>
+      </section>
+    }
   `,
   styles: `
     .t {
@@ -108,8 +110,8 @@ import { Icon } from '../icon/icon';
   `,
 })
 export class Testimonials {
-  protected readonly items = TESTIMONIALS;
-  protected readonly hasSamples = TESTIMONIALS.some((t) => t.isSample);
+  protected readonly items = VISIBLE_TESTIMONIALS;
+  protected readonly hasSamples = VISIBLE_TESTIMONIALS.some((t) => t.isSample);
   protected readonly index = signal(0);
   protected readonly current = computed(() => this.items[this.index()]);
 

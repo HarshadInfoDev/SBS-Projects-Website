@@ -2,15 +2,19 @@
 
 <section class="container section split" aria-labelledby="story-title">
   <div class="stack" appReveal>
-    <span class="eyebrow">Our story</span>
+    <span class="eyebrow">{{ showStory ? 'Our story' : 'What we do' }}</span>
     <h2 class="h2" id="story-title">Interiors, furniture and turnkey projects — <em>delivered as one.</em></h2>
     <p class="lead">{{ site.about }}</p>
-    <p class="lead">{{ about.founderStory }}</p>
-    <dl class="stats">
-      <div><dt>Projects delivered</dt><dd>{{ site.stats.projects }}</dd></div>
-      <div><dt>Years experience</dt><dd>{{ site.stats.years }}</dd></div>
-      <div><dt>In-house factory</dt><dd>1</dd></div>
-    </dl>
+    @if (showStory) {
+      <p class="lead">{{ about.founderStory }}</p>
+    }
+    @if (stats.length) {
+      <dl class="stats">
+        @for (s of stats; track s.label) {
+          <div><dt>{{ s.label }}</dt><dd>{{ s.value }}</dd></div>
+        }
+      </dl>
+    }
   </div>
   <div class="mosaic" appReveal>
     <div class="mosaic__tall zoom"><app-picture [image]="media.founder" sizes="(max-width: 1060px) 50vw, 25vw" /></div>
@@ -19,18 +23,20 @@
   </div>
 </section>
 
-<section class="band-dark" aria-label="Mission and vision">
-  <div class="container mv">
-    <div class="mv__item" appReveal>
-      <span class="eyebrow">Our mission</span>
-      <p>{{ about.mission }}</p>
+@if (showMissionVision) {
+  <section class="band-dark" aria-label="Mission and vision">
+    <div class="container mv">
+      <div class="mv__item" appReveal>
+        <span class="eyebrow">Our mission</span>
+        <p>{{ about.mission }}</p>
+      </div>
+      <div class="mv__item" appReveal>
+        <span class="eyebrow">Our vision</span>
+        <p>{{ about.vision }}</p>
+      </div>
     </div>
-    <div class="mv__item" appReveal>
-      <span class="eyebrow">Our vision</span>
-      <p>{{ about.vision }}</p>
-    </div>
-  </div>
-</section>
+  </section>
+}
 
 <section class="container section" aria-labelledby="strengths-title">
   <div class="section-head" appReveal>

@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo.service';
 import { MEDIA } from '../../data/media.config';
-import { PROJECTS, PROJECT_FILTERS } from '../../data/projects.data';
+import { PROJECT_FILTERS } from '../../data/projects.data';
 import { whatsappLink } from '../../data/site.config';
+import { PROJECTS_ARE_SAMPLE, VISIBLE_PROJECTS } from '../../data/visible-content';
 import { CtaBand } from '../../shared/components/cta-band/cta-band';
 import { FilterBar } from '../../shared/components/filter-bar/filter-bar';
 import { Lightbox } from '../../shared/components/lightbox/lightbox';
@@ -29,19 +30,22 @@ export class ProjectsPage {
     return c && this.filters.some((f) => f.id === c) ? c : 'all';
   });
   protected readonly visible = computed(() =>
-    PROJECTS.filter((p) => this.active() === 'all' || p.category === this.active()),
+    VISIBLE_PROJECTS.filter((p) => this.active() === 'all' || p.category === this.active()),
   );
   protected readonly lightboxItems = computed(() =>
     this.visible().map((p) => ({ title: `${p.name} — ${p.type}`, image: p.image })),
   );
   protected readonly lightboxIndex = signal<number | null>(null);
-  protected readonly total = PROJECTS.length;
+  protected readonly total = VISIBLE_PROJECTS.length;
+  protected readonly areSample = PROJECTS_ARE_SAMPLE;
 
   constructor() {
     inject(SeoService).set({
       title: 'Interior Design Projects in Ahmedabad | SBS PROJECTS',
       description:
-        'Browse residential, commercial, modular kitchen and bedroom interior projects by SBS PROJECTS in Ahmedabad, filtered by category.',
+        this.total > 0 && !this.areSample
+          ? 'Browse residential, commercial, modular kitchen and bedroom interior projects by SBS PROJECTS in Ahmedabad, filtered by category.'
+          : 'Projects by SBS PROJECTS, an interior, furniture and turnkey company in Ahmedabad, will appear here soon. See our services or contact us for a quote.',
       path: '/projects/',
       breadcrumbs: [{ name: 'Projects', path: '/projects/' }],
     });

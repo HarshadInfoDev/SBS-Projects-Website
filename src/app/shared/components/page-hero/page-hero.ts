@@ -51,6 +51,7 @@ import { Picture } from '../picture/picture';
       text-transform: uppercase;
       color: #e7d3ac;
       a {
+        padding-block: 8px;
         color: #e7d3ac;
         text-decoration: none;
       }

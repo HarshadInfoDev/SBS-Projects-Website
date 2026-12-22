@@ -72,6 +72,10 @@ export interface Testimonial {
 export interface Faq {
   question: string;
   answer: string;
+  /** Shown only while the packages themselves are shown. */
+  aboutPackages?: boolean;
+  /** Sentence added to the answer only while the packages are shown. */
+  packageNote?: string;
 }
 
 export interface FilterOption<T extends string> {

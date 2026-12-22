@@ -11,7 +11,7 @@ import { Icon } from '../icon/icon';
   template: `
     <div class="map">
       @if (loaded()) {
-        <iframe [src]="src()" [title]="'Map: ' + title()" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <iframe [src]="src()" [title]="'Map: ' + title()" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
       } @else {
         <button type="button" class="map__load" (click)="loaded.set(true)">
           <app-icon name="pin" [size]="28" [stroke]="1.3" />

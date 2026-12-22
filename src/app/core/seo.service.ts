@@ -2,7 +2,8 @@ import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { MEDIA } from '../data/media.config';
 import { SERVICES } from '../data/services.data';
-import { SITE } from '../data/site.config';
+import { SITE, isRealProfile } from '../data/site.config';
+import { isStockPhoto } from './image-loader';
 
 export interface Crumb {
   name: string;
@@ -33,9 +34,6 @@ export const absoluteUrl = (path: string): string => {
   const clean = path === '/' || path === '' ? '/' : `/${path.replace(/^\/|\/$/g, '')}/`;
   return base + clean;
 };
-
-/** A social URL that is just a platform's home page is a placeholder, not a real profile. */
-const isRealProfile = (url: string): boolean => !!url && !/^https?:\/\/(www\.)?[^/]+\/?$/.test(url);
 
 export const BUSINESS_ID = `${base}/#business`;
 export const WEBSITE_ID = `${base}/#website`;
@@ -98,7 +96,8 @@ export class SeoService {
 
   set(page: PageSeo): void {
     const url = absoluteUrl(page.path);
-    const image = imageUrl(page.image ?? MEDIA.ogImage.src);
+    // Social previews cannot carry the "Illustrative photo" label, so stock photos are not used there.
+    const image = imageUrl(page.image && !isStockPhoto(page.image) ? page.image : MEDIA.ogImage.src);
 
     this.meta.removeTag("name='robots'");
     this.title.setTitle(page.title);

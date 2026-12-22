@@ -3,7 +3,7 @@ import { Faq, InteriorPackage, PackageComparisonRow } from './models';
 /**
  * Interior packages — SAMPLE PRICING AND INCLUSIONS.
  * Replace `price` and `features` with SBS PROJECTS' confirmed details, then set
- * PACKAGES_ARE_SAMPLE to false to remove the "sample pricing" notice.
+ * PACKAGES_ARE_SAMPLE to false: the packages then appear on the site without a "sample" notice.
  */
 export const PACKAGES_ARE_SAMPLE = true;
 
@@ -70,9 +70,11 @@ export const PACKAGE_FAQS: Faq[] = [
   {
     question: 'How is the final cost decided?',
     answer:
-      'After a site visit and measurement we prepare an itemised quotation based on your area, chosen materials and finishes. Package prices are a starting guide only.',
+      'After a site visit and measurement we prepare an itemised quotation based on your area, chosen materials and finishes.',
+    packageNote: 'Package prices are a starting guide only.',
   },
   {
+    aboutPackages: true,
     question: 'Can I customise a package?',
     answer:
       'Yes. Packages are a starting point — rooms, materials and furniture items can be added or removed to suit your needs and budget.',

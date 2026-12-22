@@ -9,9 +9,9 @@ import { Picture } from '../picture/picture';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ba" [style.--pos]="pos() + '%'">
-      <app-picture [image]="before()" sizes="(max-width: 1100px) 100vw, 1240px" />
+      <app-picture [image]="before()" stockLabelAt="bottom-left" sizes="(max-width: 1100px) 100vw, 1240px" />
       <div class="ba__after">
-        <app-picture [image]="after()" sizes="(max-width: 1100px) 100vw, 1240px" />
+        <app-picture [image]="after()" stockLabelAt="bottom-right" sizes="(max-width: 1100px) 100vw, 1240px" />
       </div>
       <span class="ba__tag ba__tag--l">{{ beforeLabel() }}</span>
       <span class="ba__tag ba__tag--r">{{ afterLabel() }}</span>

@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { ESTIMATOR } from '../../../data/estimator.config';
 import { PACKAGES } from '../../../data/packages.data';
+import { SHOW_PACKAGES } from '../../../data/visible-content';
 import { whatsappLink } from '../../../data/site.config';
 import { Icon } from '../icon/icon';
 
+/** Non-breaking spaces keep an amount and its unit on one line on small phones. */
 const inr = (n: number): string => {
-  if (n >= 1e7) return `₹${(n / 1e7).toFixed(2)} Cr`;
-  if (n >= 1e5) return `₹${(n / 1e5).toFixed(1)} L`;
+  if (n >= 1e7) return `₹${(n / 1e7).toFixed(2)}\u00a0Cr`;
+  if (n >= 1e5) return `₹${(n / 1e5).toFixed(1)}\u00a0L`;
   return `₹${Math.round(n).toLocaleString('en-IN')}`;
 };
 
@@ -20,6 +22,7 @@ const inr = (n: number): string => {
 })
 export class Estimator {
   protected readonly cfg = ESTIMATOR;
+  protected readonly showPackages = SHOW_PACKAGES;
   protected readonly packages = PACKAGES.filter((p) => ESTIMATOR.ratePerSqFt[p.id]);
 
   protected readonly type = signal(ESTIMATOR.homeTypes[2].id);
@@ -34,7 +37,7 @@ export class Estimator {
   });
   protected readonly quoteLink = computed(() =>
     whatsappLink(
-      `Hi SBS Projects, I used the budget planner on your website.\nSpace: ${this.typeLabel()}, about ${this.area()} sq ft\nPackage: ${this.pkgName()}\nIndicative range: ${this.range().min} – ${this.range().max}\nPlease share an exact quote.`,
+      `Hi SBS Projects, I used the budget planner on your website.\nSpace: ${this.typeLabel()}, about ${this.area()} sq ft\n${SHOW_PACKAGES ? 'Package' : 'Finish level'}: ${this.pkgName()}\n${ESTIMATOR.ratesAreSample ? 'Example figures shown' : 'Indicative range'}: ${this.range().min} – ${this.range().max}\nPlease share an exact quote.`,
     ),
   );
 

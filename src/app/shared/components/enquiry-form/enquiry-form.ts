@@ -1,5 +1,15 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { SITE, whatsappLink } from '../../../data/site.config';
 import { Icon } from '../icon/icon';
 
@@ -12,8 +22,19 @@ export const PROJECT_TYPES = [
   'Project execution',
 ] as const;
 
-/** Indian mobile number: optional +91 / 0 prefix, 10 digits starting 6–9; spaces and dashes allowed. */
-const INDIAN_MOBILE = /^(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}$/;
+/** Indian mobile number: optional +91 / 0 prefix, then 10 digits starting 6–9. */
+const INDIAN_MOBILE = /^(?:\+?91|0)?[6-9]\d{9}$/;
+
+/** Checks the number after removing spaces, dashes, dots and brackets, however the visitor groups the digits. */
+const indianMobile = (control: AbstractControl<string>): ValidationErrors | null => {
+  const compact = control.value.replace(/[\s().-]/g, '');
+  return !control.value || INDIAN_MOBILE.test(compact) ? null : { phone: true };
+};
+
+/** At least two characters that are not just spaces around the text. */
+const REAL_NAME = /^\s*\S.*\S\s*$/;
+/** Validators.email also accepts addresses without a dot in the domain, such as "a@b". */
+const EMAIL_DOMAIN = /@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-enquiry-form',
@@ -33,17 +54,21 @@ export class EnquiryForm implements OnInit {
   protected readonly types = PROJECT_TYPES;
   protected readonly status = signal<'idle' | 'sending' | 'sent' | 'whatsapp' | 'error'>('idle');
   protected readonly site = SITE;
+  /** True once a Web3Forms key is set; the note under the form then changes to match. */
+  protected readonly emailDelivery = !!SITE.enquiry.web3formsAccessKey;
   /** WhatsApp link for the last submitted enquiry (used by "Open WhatsApp again"). */
   protected readonly lastWhatsapp = signal('');
   protected readonly sentPhone = signal('');
   protected readonly submitted = signal(false);
   protected readonly sentName = signal('');
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly fb = inject(FormBuilder);
   protected readonly form = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
-    phone: ['', [Validators.required, Validators.pattern(INDIAN_MOBILE)]],
-    email: ['', [Validators.email, Validators.maxLength(120)]],
+    name: ['', [Validators.required, Validators.pattern(REAL_NAME), Validators.maxLength(80)]],
+    phone: ['', [Validators.required, indianMobile]],
+    email: ['', [Validators.email, Validators.pattern(EMAIL_DOMAIN), Validators.maxLength(120)]],
     type: [PROJECT_TYPES[0] as string],
     message: ['', [Validators.maxLength(1000)]],
     company: [''], // honeypot — real visitors never see or fill this
@@ -83,9 +108,7 @@ export class EnquiryForm implements OnInit {
     this.submitted.set(true);
     this.form.markAllAsTouched();
     if (this.form.invalid) {
-      queueMicrotask(() =>
-        document.querySelector<HTMLElement>(`#${this.idPrefix()}-form [aria-invalid="true"]`)?.focus(),
-      );
+      this.focusAfterRender('[aria-invalid="true"]');
       return;
     }
     if (this.form.controls.company.value) return; // spam bot
@@ -129,11 +152,25 @@ export class EnquiryForm implements OnInit {
         // Keep what the visitor typed so they can use WhatsApp or call instead.
         this.status.set('error');
       }
+      this.focusAfterRender('.form__msg');
       return;
     }
 
     // 2) Fallback (no access key yet): hand the enquiry to WhatsApp, pre-filled.
     window.open(wa, '_blank', 'noopener');
     this.status.set('whatsapp');
+    this.focusAfterRender('.form__msg');
+  }
+
+  /** Moves focus (and the page, if needed) to an error or result once it is on screen. */
+  private focusAfterRender(selector: string): void {
+    afterNextRender(
+      () => {
+        const el = this.host.nativeElement.querySelector<HTMLElement>(selector);
+        el?.focus({ preventScroll: true });
+        el?.scrollIntoView({ block: 'center' });
+      },
+      { injector: this.injector },
+    );
   }
 }

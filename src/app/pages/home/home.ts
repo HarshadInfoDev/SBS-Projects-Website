@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { isStockPhoto } from '../../core/image-loader';
 import { SeoService } from '../../core/seo.service';
 import {
   ABOUT_HIGHLIGHTS,
@@ -12,9 +13,9 @@ import {
 import { ESTIMATOR } from '../../data/estimator.config';
 import { MEDIA } from '../../data/media.config';
 import { PACKAGES, PACKAGES_ARE_SAMPLE } from '../../data/packages.data';
-import { PROJECTS } from '../../data/projects.data';
 import { SERVICES } from '../../data/services.data';
 import { SITE, whatsappLink } from '../../data/site.config';
+import { PROJECTS_ARE_SAMPLE, SHOW_PACKAGES, SHOW_VIDEO, VISIBLE_PROJECTS } from '../../data/visible-content';
 import { BeforeAfter } from '../../shared/components/before-after/before-after';
 import { EnquiryForm } from '../../shared/components/enquiry-form/enquiry-form';
 import { Estimator } from '../../shared/components/estimator/estimator';
@@ -53,9 +54,12 @@ export class HomePage {
   protected readonly site = SITE;
   protected readonly media = MEDIA;
   protected readonly services = SERVICES;
-  protected readonly featured = PROJECTS.filter((p) => p.featured).slice(0, 3);
+  protected readonly featured = VISIBLE_PROJECTS.filter((p) => p.featured).slice(0, 3);
   protected readonly featuredLightbox = this.featured.map((p) => ({ title: `${p.name} — ${p.type}`, image: p.image }));
+  protected readonly projectsAreSample = PROJECTS_ARE_SAMPLE;
+  protected readonly transformIsStock = isStockPhoto(MEDIA.transformAfter.src);
   protected readonly packages = PACKAGES;
+  protected readonly showPackages = SHOW_PACKAGES;
   protected readonly packagesAreSample = PACKAGES_ARE_SAMPLE;
   protected readonly highlights = ABOUT_HIGHLIGHTS;
   protected readonly residential = RESIDENTIAL_SPACES;
@@ -64,6 +68,8 @@ export class HomePage {
   protected readonly why = WHY_CHOOSE;
   protected readonly steps = PROCESS_STEPS;
   protected readonly estimatorOn = ESTIMATOR.enabled;
+  protected readonly ratesAreSample = ESTIMATOR.ratesAreSample;
+  protected readonly showVideo = SHOW_VIDEO;
   protected readonly whatsapp = whatsappLink();
   protected readonly lightboxIndex = signal<number | null>(null);
 

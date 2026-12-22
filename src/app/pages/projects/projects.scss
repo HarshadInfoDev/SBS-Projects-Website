@@ -2,6 +2,18 @@
   margin-bottom: 40px;
 }
 
+.soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+
+  .btn-row {
+    justify-content: center;
+  }
+}
+
 .count {
   margin-bottom: 24px;
   font-size: 13px;

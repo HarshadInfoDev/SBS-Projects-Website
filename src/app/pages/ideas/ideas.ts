@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { BUSINESS_ID, SeoService, absoluteUrl } from '../../core/seo.service';
 import { ARTICLES } from '../../data/articles.data';
 import { MEDIA } from '../../data/media.config';
+import { SHOW_PACKAGES } from '../../data/visible-content';
 import { CtaBand } from '../../shared/components/cta-band/cta-band';
 import { PageHero } from '../../shared/components/page-hero/page-hero';
 import { Picture } from '../../shared/components/picture/picture';
@@ -43,7 +44,7 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 
     <app-cta-band title="Have a question about your own space?">
       <a routerLink="/contact" class="btn btn--dark">Ask our team</a>
-      <a routerLink="/packages" class="btn btn--outline">See packages</a>
+      <a routerLink="/packages" class="btn btn--outline">{{ showPackages ? 'See packages' : 'Quotes and budget planner' }}</a>
     </app-cta-band>
   `,
   styles: `
@@ -104,6 +105,7 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 export class IdeasPage {
   protected readonly media = MEDIA;
   protected readonly articles = ARTICLES;
+  protected readonly showPackages = SHOW_PACKAGES;
 
   constructor() {
     inject(SeoService).set({

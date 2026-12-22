@@ -13,7 +13,7 @@ import { SeoService } from '../../core/seo.service';
       <p class="lead">Let's get you back to beautiful spaces.</p>
       <div class="btn-row">
         <a routerLink="/" class="btn btn--dark">Go to homepage</a>
-        <a routerLink="/projects" class="btn btn--outline">View projects</a>
+        <a routerLink="/services" class="btn btn--outline">View services</a>
       </div>
     </section>
   `,
