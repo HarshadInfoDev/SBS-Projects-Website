@@ -41,8 +41,8 @@ with sync_playwright() as p:
     if ENGINE == 'chromium':
         b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None)
     else:
-        # Playwright's Firefox blocks software WebGL by default; visitors' Firefox does not need this setting
-        prefs = {'firefox_user_prefs': {'webgl.force-enabled': True, 'webgl.disabled': False}} if ENGINE == 'firefox' else {}
+        # Headless Firefox has no WebGL, so with a display (xvfb-run on servers) it opens a real window
+        prefs = {'headless': not os.environ.get('DISPLAY'), 'firefox_user_prefs': {'webgl.force-enabled': True}} if ENGINE == 'firefox' else {}
         b = getattr(p, ENGINE).launch(**prefs)
     note(f'engine: {ENGINE} {b.version}')
     samples = False  # True when SITE.showSampleContent is on

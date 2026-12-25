@@ -25,7 +25,7 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' }}
         run: sleep 120
       - name: Run end-to-end checks against the live site
-        run: python tools/qa/site_check.py https://harshadinfodev.github.io/SBS-Projects-Website
+        run: xvfb-run -a python tools/qa/site_check.py https://harshadinfodev.github.io/SBS-Projects-Website
         env:
           QA_OUT: qa-output
           BROWSER: ${{ matrix.browser }}
