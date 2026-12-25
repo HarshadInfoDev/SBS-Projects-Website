@@ -68,7 +68,7 @@ export const MEDIA = {
 
   cta: RENDERS.bedroom,
 
-  // Design → reality slider (homepage)
+  // Drawing to room slider (homepage)
   transformBefore: RENDERS.livingDrawing,
   transformAfter: RENDERS.livingRoom,
 
@@ -126,8 +126,6 @@ export const VIDEOS = {
     youtube: '', // e.g. 'https://www.youtube.com/watch?v=XXXXXXXXXXX'  [TO ADD]
     poster: MEDIA.cta,
   },
-  /** Optional muted background video for the homepage hero (an .mp4 URL in /public or a CDN). */
-  heroBackground: '', // e.g. '/videos/hero.mp4'  [OPTIONAL]
 };
 
 /** Extracts the 11-character video ID from any YouTube URL (or returns an ID unchanged). */

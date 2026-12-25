@@ -474,6 +474,10 @@ canvas {
     transform: none;
   }
 
+  .plan .btn-row {
+    column-gap: 14px;
+  }
+
   .plan .lead {
     font-size: 17px;
     line-height: 1.45;
@@ -566,6 +570,13 @@ canvas {
   .finish,
   .walk--live .finish,
   .intro__text {
+    display: none;
+  }
+}
+
+// Small phones: leave the room to the plan itself
+@media (max-height: 700px) and (max-aspect-ratio: 4/5) {
+  .walk .plan__again {
     display: none;
   }
 }

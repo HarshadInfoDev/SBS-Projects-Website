@@ -1,12 +1,16 @@
 """End-to-end check of the SBS Projects site (pages, responsiveness, interactions, images, console, performance).
 Usage: python tools/qa/site_check.py <base-url>
+  BROWSER=chromium|firefox|webkit   engine to use (default chromium). WebKit is Safari's engine, not Safari itself.
+  CHROME_PATH=/path/to/chrome       use an installed Chrome instead of Playwright's Chromium
+  QA_OUT=folder                     where screenshots go
 """
 
-import sys, os
+import sys, os, io, time
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4300'
 OUT = os.environ.get('QA_OUT', 'qa-output')
+ENGINE = os.environ.get('BROWSER', 'chromium')
 os.makedirs(OUT, exist_ok=True)
 PAGES = ['/', '/about/', '/services/', '/projects/', '/projects/living-room-jaali-light/', '/projects/stone-and-teak-kitchen/', '/projects/quiet-bedroom/', '/projects/home-study-workspace/', '/gallery/', '/contact/', '/ideas/', '/ideas/2bhk-3bhk-interior-design-ahmedabad/', '/ideas/modular-kitchen-design-guide/', '/ideas/interior-design-budget-guide/', '/ideas/office-interior-design-checklist/']
 VIEWS = {'desktop': (1440, 900), 'tablet': (834, 1112), 'mobile': (390, 844)}
@@ -16,11 +20,31 @@ def ok(name, cond, detail=''):
     results.append((name, bool(cond), detail))
     print(('PASS ' if cond else 'FAIL ') + name + (f' — {detail}' if detail and not cond else ''))
 
+def note(text):
+    print('NOTE ' + text)
+
+def patch(page, x, y, size=40):
+    """Average colour of a small square of the page as drawn on screen."""
+    from PIL import Image, ImageStat
+    shot = page.screenshot(clip={'x': x, 'y': y, 'width': size, 'height': size})
+    return ImageStat.Stat(Image.open(io.BytesIO(shot)).convert('RGB')).mean
+
+def far(a, b):
+    return sum(abs(i - j) for i, j in zip(a, b))
+
+GO = "f => { const r = document.querySelector('.walk').getBoundingClientRect(); scrollTo(0, scrollY + r.top + f * (r.height - innerHeight)); }"
+
 def ignorable(msg):
     return False
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None)
+    if ENGINE == 'chromium':
+        b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None)
+    else:
+        # Headless Firefox has no WebGL, so with a display (xvfb-run on servers) it opens a real window
+        prefs = {'headless': not os.environ.get('DISPLAY'), 'firefox_user_prefs': {'webgl.force-enabled': True}} if ENGINE == 'firefox' else {}
+        b = getattr(p, ENGINE).launch(**prefs)
+    note(f'engine: {ENGINE} {b.version}')
     samples = False  # True when SITE.showSampleContent is on
     texts = {}
     for vname, (w, h) in VIEWS.items():
@@ -103,14 +127,52 @@ with sync_playwright() as p:
     # homepage walk: each room's text appears in turn, controls work, and the plan ends it
     page.goto(BASE + '/?3d=off', wait_until='networkidle')
     ok('walk: headline shows first', page.locator('.intro').is_visible() and page.locator('.intro__title').inner_text().startswith('Interiors planned'))
-    go = "f => { const r = document.querySelector('.walk').getBoundingClientRect(); scrollTo(0, scrollY + r.top + f * (r.height - innerHeight)); }"
     for f, title in ((0.2, 'The living room'), (0.4, 'The kitchen'), (0.6, 'The bedroom'), (0.78, 'The study')):
-        page.evaluate(go, f); page.wait_for_timeout(1500)
+        page.evaluate(GO, f); page.wait_for_timeout(1500)
         ok(f'walk: {title}', page.locator('.room.is-on .room__title').inner_text() == title)
     page.locator('.block__nav button', has_text='Kitchen').click(); page.wait_for_timeout(3000)
     ok('walk: room buttons jump', page.locator('.room.is-on .room__title').inner_text() == 'The kitchen')
-    page.evaluate(go, 1); page.wait_for_timeout(1500)
+    page.evaluate(GO, 1); page.wait_for_timeout(1500)
     ok('walk: ends on the plan', page.locator('.plan h2').is_visible() and not page.locator('.block').is_visible())
+
+    ok('walk: fallback images load', page.evaluate("async () => { const i = [...document.querySelectorAll('.still')]; await Promise.all(i.map(x => x.decode().catch(() => 0))); return i.length === 6 && i.every(x => x.naturalWidth > 0); }"))
+
+    # the live 3D view: draws, follows the scroll, and the finish swatches change what is on screen
+    for size, (w, h) in {'desktop': (1440, 900), 'mobile': (390, 844)}.items():
+        live = b.new_context(viewport={'width': w, 'height': h}).new_page()
+        live_errors = []
+        live.on('pageerror', lambda e: live_errors.append(str(e)))
+        live.goto(BASE + '/?3d=on', wait_until='load')
+        try:
+            live.wait_for_selector('.walk--live, .walk--stills', timeout=90000, state='attached')
+        except Exception:
+            pass
+        if not live.locator('.walk--live').count():
+            gl = live.evaluate("!!document.createElement('canvas').getContext('webgl2')")
+            if gl:
+                ok(f'live 3D [{size}] starts', False, 'WebGL 2 works here but the 3D view did not start')
+            else:
+                note(f'live 3D [{size}] not tested: this browser build has no WebGL 2; the image version was shown instead')
+                ok(f'live 3D [{size}] falls back to images without WebGL', live.locator('.walk--stills').count() == 1)
+            live.close()
+            continue
+        ok(f'live 3D [{size}] starts', True)
+        settle = 14000  # software rendering on test machines is slow
+        for f, name in ((0, 'start'), (0.2, 'living'), (0.4, 'kitchen'), (0.6, 'bedroom'), (0.78, 'study'), (1, 'plan')):
+            live.evaluate(GO, f); live.wait_for_timeout(settle if f else 1500)
+            live.screenshot(path=f'{OUT}/live3d-{size}-{name}.png')
+            if name in ('living', 'kitchen'):
+                x, y = {('desktop', 'living'): (1060, 600), ('desktop', 'kitchen'): (190, 200), ('mobile', 'living'): (330, 380), ('mobile', 'kitchen'): (330, 380)}[size, name]
+                if (size, name) == ('mobile', 'kitchen'):
+                    continue  # the cabinets are out of frame on a phone
+                before = patch(live, x, y)
+                live.locator('.room.is-on .finish__btn').last.click(); live.wait_for_timeout(settle)
+                after = patch(live, x, y)
+                ok(f'live 3D [{size}] {name} swatch changes the room', far(before, after) > 25, f'{[round(v) for v in before]} → {[round(v) for v in after]}')
+                live.screenshot(path=f'{OUT}/live3d-{size}-{name}-finish.png')
+        ok(f'live 3D [{size}] still running at the end', live.locator('.walk--live').count() == 1)
+        ok(f'live 3D [{size}] no page errors', not live_errors, '; '.join(live_errors[:3]))
+        live.close()
 
     # reduced motion: the rooms are an ordinary page, all readable without pinned scrolling
     calm = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce').new_page()
@@ -236,8 +298,16 @@ with sync_playwright() as p:
     page.keyboard.press('Escape'); page.wait_for_timeout(200)
     ok('mobile menu closes on Esc and returns focus', page.locator('#mobile-menu').count() == 0 and page.evaluate("document.activeElement.className") == 'header__toggle')
     page.get_by_label('Open menu').click(); page.wait_for_timeout(300)
-    page.locator('#mobile-menu a', has_text='Services').click(); page.wait_for_timeout(700)
-    ok('mobile menu navigates + closes', page.url.rstrip('/').endswith('/services') and page.locator('#mobile-menu').count() == 0 and page.evaluate("document.body.style.overflow") == '')
+    clicked = time.time()
+    page.locator('#mobile-menu a', has_text='Services').click()
+    try:  # test machines draw the homepage's 3D view in software, which can hold a page change up for a few seconds
+        page.wait_for_function("location.pathname.replace(/\\/$/, '').endsWith('/services') && !document.querySelector('#mobile-menu') && document.body.style.overflow === ''", timeout=20000)
+        arrived = True
+    except Exception:
+        arrived = False
+    ok('mobile menu navigates + closes', arrived, f"url={page.url} menu={page.locator('#mobile-menu').count()} overflow={page.evaluate('document.body.style.overflow')!r}")
+    note(f'mobile menu to Services took {time.time() - clicked:.1f} s')
+    ok('mobile menu opens the right page', 'Four services' in page.locator('h1').inner_text(), page.locator('h1').inner_text())
     ok('mobile quick-contact bar visible', page.locator('.mobile-bar').is_visible())
     ok('desktop WhatsApp float hidden on mobile', not page.locator('.wa-float').is_visible())
     ctx.close()

@@ -69,8 +69,7 @@ export class Walkthrough implements OnDestroy {
   private shown = 0;
   private inView = true;
   private ratio = 1;
-  private slow = 0;
-  private counted = 0;
+  private readonly quality = { warmup: 20, times: [] as number[], steps: 0, basePace: 0, baseRatio: 1, settled: false };
   private readonly cleanup: (() => void)[] = [];
 
   constructor() {
@@ -139,6 +138,7 @@ export class Walkthrough implements OnDestroy {
       this.shown = this.target;
       scene.draw();
       this.live.set(true);
+      void this.doc.fonts?.ready.then(() => this.fitPlan());
       this.updateText(this.shown);
       this.wake();
     } catch {
@@ -163,7 +163,23 @@ export class Walkthrough implements OnDestroy {
   private onResize(): void {
     const c = this.canvas().nativeElement;
     this.scene?.resize(c.clientWidth, c.clientHeight, this.ratio);
+    this.fitPlan();
     this.onScroll();
+  }
+
+  /** Tells the 3D view which part of the window the closing text leaves free for the plan. */
+  private fitPlan(): void {
+    const root = this.root().nativeElement;
+    const text = root.querySelector('.plan')?.getBoundingClientRect();
+    const stage = root.querySelector('.walk__stage')?.getBoundingClientRect();
+    if (!this.scene || !text || !stage) return;
+    const style = getComputedStyle(this.doc.documentElement);
+    const top = parseFloat(style.getPropertyValue('--header-h')) || 80;
+    const bottom = window.innerWidth <= 640 ? 56 : 0; // the phone contact bar
+    const below = text.width > stage.width * 0.7;
+    const x = below ? 8 : text.right - stage.left + 16;
+    const y = below ? text.bottom - stage.top + 12 : top;
+    this.scene.setPlanArea({ x, y, w: Math.max(120, stage.width - x - 8), h: Math.max(120, stage.height - y - bottom - 8) });
   }
 
   private onScroll(): void {
@@ -202,17 +218,34 @@ export class Walkthrough implements OnDestroy {
     if (moving && this.inView) this.frame = requestAnimationFrame((t) => this.step(t));
   }
 
-  /** Lowers the resolution a step when a device cannot keep a smooth rate. */
+  /**
+   * Lowers the resolution on devices that cannot keep a smooth rate, and only while that helps.
+   * Screens capped at 30 frames a second (iPhone Low Power Mode, battery savers) gain nothing from it,
+   * so after two steps without improvement the sharp image comes back for good.
+   */
   private adaptQuality(dt: number): void {
-    if (dt > 0.25) return;
-    this.counted++;
-    if (dt > 0.026) this.slow++;
-    if (this.counted < 40) return;
-    if (this.slow > 24 && this.ratio > 0.8) {
-      this.ratio = Math.max(0.8, this.ratio * 0.78);
-      this.onResize();
+    if (dt > 0.25 || this.quality.settled) return;
+    const q = this.quality;
+    if (q.warmup-- > 0) return; // the first frames also prepare the graphics card and say nothing about speed
+    q.times.push(dt);
+    if (q.times.length < 41) return;
+    const pace = q.times.sort((a, b) => a - b)[20]; // the middle value: one stutter must not decide
+    q.times = [];
+    if (q.steps && pace < q.basePace * 0.88) q.steps = 0; // that helped: keep it
+    if (pace < 0.024) return;
+    if (!q.steps) {
+      q.basePace = pace;
+      q.baseRatio = this.ratio;
     }
-    this.counted = this.slow = 0;
+    if (q.steps < 2 && this.ratio > 0.8) {
+      q.steps++;
+      this.ratio = Math.max(0.8, this.ratio * 0.78);
+    } else {
+      q.settled = true;
+      if (!q.steps) return;
+      this.ratio = q.baseRatio;
+    }
+    this.onResize();
   }
 
   private updateText(p: number): void {
