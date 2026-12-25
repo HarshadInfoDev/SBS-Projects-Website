@@ -14,7 +14,7 @@ All business content lives in `src/app/data/`. Edit a file, push to `main`, and 
 | What to change | File |
 | --- | --- |
 | Phone numbers, WhatsApp, email, addresses, working hours, **social media links**, domain | `site.config.ts` |
-| **All photos and videos** (hero, services, projects, gallery, banners, YouTube link) | `media.config.ts` |
+| **All photos and videos** (services, projects, gallery, banners, YouTube link) | `media.config.ts` |
 | Homepage walk: room text, points of interest, finish swatches | `walkthrough.data.ts` |
 | Services | `services.data.ts` |
 | Projects / portfolio (name, type, year, area, featured) | `projects.data.ts` |
@@ -64,6 +64,7 @@ The homepage opens as a walk through a 3D home: living room, kitchen, bedroom, s
 - **Light:** path-traced in Blender Cycles and baked, so phones only have to draw the result. Reflections are captured in the browser, one probe per room.
 - **Website files:** `public/scene/` (model, baked light, textures) and `public/images/renders/` (still images from the same model).
 - **Code:** `src/app/scene/` draws it with Three.js; `src/app/scene/path.ts` is the camera route; `shared/components/walkthrough/` is the text, points of interest and fallbacks.
+- **Screens:** the finished plan is placed in whatever space its text leaves free. If a device cannot keep up, the 3D view lowers its resolution, and returns to full sharpness if that does not help.
 - **Loading:** the first frame is a normal image. Three.js and the model load after the page and fade in over it.
 - **Fallbacks:** no WebGL, data saver or an error shows the same walk with still images. Reduced motion or no JavaScript shows the rooms as an ordinary page. Add `?3d=off` or `?3d=on` to the address to test.
 
@@ -111,13 +112,30 @@ tools/         scene/ (3D model and baking), qa/ (site check)
 ```
 
 ## Deployment
-Every push to `main` builds and deploys to GitHub Pages via `.github/workflows/deploy.yml`.
+Every push to `main` builds and deploys to GitHub Pages via `.github/workflows/deploy.yml`. Work on a branch and merge a pull request, so `main` only ever holds what should be live.
+
+The commit that is live is named in the latest message on the `gh-pages` branch ("Deploy site <commit>"). After each deploy, `.github/workflows/live-check.yml` tests the live site (see Checks).
 
 To move to Netlify or Vercel later: build command `npx ng build`, publish directory `dist/sbs-projects-website/browser`.
 When you get a custom domain, update `SITE.url` in `site.config.ts`, `public/robots.txt` and `public/sitemap.xml`.
 
 ## Checks
+`tools/qa/site_check.py` opens every page at desktop, tablet and phone sizes. It checks layout, images, console errors, navigation, the homepage walk (live 3D, finish swatches, fallback images, reduced motion), the enquiry form, planner, gallery, FAQs, the 404 page and the mobile menu. It never sends an enquiry.
+
+**On the live site:** the "Live site check" workflow runs it after each deploy in Chromium, Firefox and WebKit. To run it by hand: Actions → Live site check → Run workflow. Screenshots are attached to each run.
+
+**On your computer:**
 ```bash
-npx ng build --base-href /SBS-Projects-Website/
-python tools/qa/site_check.py <base-url>   # needs Playwright; CHROME_PATH=/path/to/chrome uses an installed Chrome
+pip install playwright pillow && python -m playwright install
+npx ng build
+cp dist/sbs-projects-website/browser/index.csr.html dist/sbs-projects-website/browser/404.html   # as the deploy does
+npm run serve:dist                                                    # leave running, use a second terminal below
+python tools/qa/site_check.py http://localhost:4300
+BROWSER=webkit python tools/qa/site_check.py http://localhost:4300   # or firefox
 ```
+
+What it cannot tell you:
+- WebKit is the engine inside Safari, but passing in WebKit is not the same as testing Safari. Check an iPhone and a Mac by hand after larger changes.
+- Test machines draw 3D in software, so they say nothing about speed on real devices.
+
+There are no unit tests in this project.
