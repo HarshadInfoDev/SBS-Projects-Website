@@ -32,7 +32,7 @@
   --section-y-sm: clamp(64px, 7vw, 112px);
   --header-h: 80px;
   // Distance from the window edge to the container's text edge, for plates that bleed to one side
-  --bleed: calc(max(0px, (100vw - var(--container)) / 2) + var(--gutter));
+  --bleed: max(var(--gutter), calc((100vw - var(--container)) / 2));
 
   // Motion
   --ease: cubic-bezier(0.22, 0.7, 0.16, 1);

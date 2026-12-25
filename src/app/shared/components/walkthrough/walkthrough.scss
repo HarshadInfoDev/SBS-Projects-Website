@@ -491,6 +491,24 @@ canvas {
   }
 }
 
+// Laptop-height windows: a wider, two-line headline keeps the buttons on the plain wall above the sofa
+@media (max-height: 820px) and (min-aspect-ratio: 1/1) {
+  .intro {
+    top: calc(var(--header-h) + 3.5svh);
+    width: 58vw;
+    gap: clamp(12px, 2.2svh, 20px);
+  }
+
+  .intro__title {
+    max-width: none;
+    font-size: clamp(38px, min(9.4svh, 4.9vw), 76px);
+  }
+
+  .intro__text {
+    font-size: 18px;
+  }
+}
+
 // Short, wide windows (phones held sideways)
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-height: 520px) and (min-aspect-ratio: 1/1) {
   .intro {
