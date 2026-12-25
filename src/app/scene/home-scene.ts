@@ -58,6 +58,14 @@ const JOINERY: [number, number, number, number][] = [
   [0.35, 10.64, 6.65, 11],
 ];
 const CUT_HEIGHT = 1.75;
+/** The finished plan as the last camera key sees it: size in metres with its garden, and the lens. */
+const PLAN = {
+  width: 18.4,
+  depth: 16.6,
+  distance: Math.hypot(...KEYS[KEYS.length - 1].pos.map((v, i) => v - KEYS[KEYS.length - 1].look[i])),
+  fov: KEYS[KEYS.length - 1].fov,
+  tallVfov: (360 / Math.PI) * Math.atan(Math.tan((KEYS[KEYS.length - 1].fov * Math.PI) / 360) / 1.6),
+};
 const LIGHTMAP_MAX: Record<string, number> = { floor: 4, furnA: 4, furnB: 4, walls: 4, ext: 7.6 };
 const VERTEX_LIGHT_MAX = 6;
 
@@ -98,6 +106,8 @@ export class HomeScene {
   private readonly pointer = new Vector2();
   private readonly drift = new Vector2();
   private dirty = true;
+  /** Part of the view the finished plan may use, in CSS pixels, so it never sits under its text. */
+  private planArea: { x: number; y: number; w: number; h: number } | null = null;
 
   constructor(canvas: HTMLCanvasElement, private readonly opts: SceneOptions) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -283,6 +293,11 @@ export class HomeScene {
     this.pointer.set(x, y);
   }
 
+  setPlanArea(area: { x: number; y: number; w: number; h: number }): void {
+    this.planArea = area;
+    this.dirty = true;
+  }
+
   setTint(room: Room, material: string, colour: string): void {
     this.tints.set(`${room}/${material}`, { mats: this.byName.get(`${room}/${material}`) ?? [], to: new Color(colour) });
     this.dirty = true;
@@ -338,10 +353,12 @@ export class HomeScene {
       -(s.y - Math.sin(s.yaw) * this.drift.x * 0.09 * calm),
     );
     if (lift > 0) {
-      // step back on narrow screens so the whole plan stays in frame
-      const back = 1 + (Math.max(1, 1.12 / aspect) - 1) * lift;
-      const centre = v3(6.85, 4.5, 0);
-      cam.position.sub(centre).multiplyScalar(back).add(centre);
+      // step back until the whole plan fits the space its text leaves free
+      const centre = v3(6.9, 4.1, 0);
+      const area = this.planArea ?? { x: 0, y: 0, w: this.width, h: this.height };
+      const seen = 2 * Math.tan(rad(verticalFov(PLAN.fov, this.route.tall ? PLAN.tallVfov : 0, aspect) / 2)) * PLAN.distance;
+      const fit = Math.max(PLAN.width / ((seen * area.w) / this.height), PLAN.depth / ((seen * area.h) / this.height), 0.9);
+      cam.position.sub(centre).multiplyScalar(1 + (fit - 1) * lift).add(centre);
     }
     cam.lookAt(
       cam.position.x + Math.sin(yaw) * Math.cos(pitch),
@@ -351,12 +368,12 @@ export class HomeScene {
     cam.aspect = aspect;
     cam.fov = verticalFov(s.fov, s.vfov, aspect);
     // Keep the subject clear of the text: rooms sit above the title block on phones, and the finished plan
-    // moves right of its text on wide screens or below it on tall ones.
-    const wide = aspect >= 0.8;
-    const room = wide ? 0 : smooth(0.06, 0.13, t) * (1 - lift) * 0.15;
-    const sx = wide ? -0.17 * lift : 0;
-    const sy = wide ? -0.02 * lift : room - 0.17 * lift;
-    cam.setViewOffset(this.width, this.height, sx * this.width, sy * this.height, this.width, this.height);
+    // is centred in the space beside or below its text.
+    const room = this.route.tall ? smooth(0.06, 0.13, t) * (1 - lift) * 0.15 * this.height : 0;
+    const a = this.planArea;
+    const sx = a ? (this.width / 2 - (a.x + a.w / 2)) * lift : 0;
+    const sy = a ? (this.height / 2 - (a.y + a.h / 2)) * lift : 0;
+    cam.setViewOffset(this.width, this.height, sx, room + sy, this.width, this.height);
     cam.near = lift > 0.5 ? 1 : 0.05;
     cam.far = lift > 0 ? 260 : 90;
     cam.updateProjectionMatrix();
@@ -421,6 +438,7 @@ interface Pose {
   ev: number;
 }
 interface Route {
+  tall: boolean;
   t: number[];
   p: number[][];
   m: number[][];
@@ -456,7 +474,7 @@ function buildRoute(tall: boolean): Route {
       return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
     }),
   );
-  return { t, p: rows, m };
+  return { tall, t, p: rows, m };
 }
 
 function sample(r: Route, t: number): Pose {

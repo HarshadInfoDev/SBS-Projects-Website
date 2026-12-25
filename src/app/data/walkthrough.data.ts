@@ -35,7 +35,7 @@ export const ROOM_CHAPTERS: RoomChapter[] = [
         { label: 'Rust', colour: '#7c4a33' },
         { label: 'Tan', colour: '#a98057' },
         { label: 'Olive', colour: '#666b50' },
-        { label: 'Black', colour: '#35302d' },
+        { label: 'Black', colour: '#171514' },
       ],
     },
   },

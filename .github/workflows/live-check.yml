@@ -10,20 +10,27 @@ jobs:
   check:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # WebKit is the engine inside Safari; this is not a test of Safari itself
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright==1.49.1 && python -m playwright install --with-deps chromium
+      - run: pip install playwright pillow && python -m playwright install --with-deps ${{ matrix.browser }}
       - name: Wait for GitHub Pages to publish the new build
+        if: ${{ github.event_name != 'workflow_dispatch' }}
         run: sleep 120
       - name: Run end-to-end checks against the live site
         run: python tools/qa/site_check.py https://harshadinfodev.github.io/SBS-Projects-Website
         env:
           QA_OUT: qa-output
+          BROWSER: ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: live-site-screenshots
+          name: live-site-screenshots-${{ matrix.browser }}
           path: qa-output
