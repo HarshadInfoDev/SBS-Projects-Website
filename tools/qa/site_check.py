@@ -116,11 +116,14 @@ with sync_playwright() as p:
 
     # nav links
     for label, path in [('About', '/about'), ('Services', '/services'), ('Projects', '/projects'), ('Gallery', '/gallery'), ('Contact', '/contact'), ('Home', '/')]:
+        clicked = time.time()
         page.locator('header nav[aria-label="Main"] a', has_text=label).click()
-        try:
-            page.wait_for_url(lambda u: u.rstrip('/').endswith(path.rstrip('/')), timeout=8000)
+        try:  # leaving the homepage while its 3D view starts is slow only where 3D is drawn in software
+            page.wait_for_url(lambda u: u.rstrip('/').endswith(path.rstrip('/')), timeout=30000)
         except Exception:
             pass
+        if time.time() - clicked > 5:
+            note(f'nav to {label} took {time.time() - clicked:.1f} s')
         ok(f'nav → {label}', page.url.rstrip('/').endswith(path.rstrip('/')) , page.url)
 
 
