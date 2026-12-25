@@ -3,96 +3,95 @@
 }
 
 .form {
-  background: var(--c-white);
-  padding: clamp(28px, 4vw, 52px);
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  box-shadow: 0 30px 60px -40px rgba(30, 29, 27, 0.35);
+  gap: 28px;
 }
 
 .form__row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 28px 32px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 
   label {
-    font-size: 12px;
-    letter-spacing: 1.5px;
-    font-weight: 700;
-    text-transform: uppercase;
+    font-size: 17px;
+    font-weight: 600;
   }
 
   input,
   select,
   textarea {
     width: 100%;
-    min-height: 50px;
-    padding: 14px;
-    font-size: 15px;
+    min-height: 52px;
+    padding: 12px 0;
+    font-size: 19px;
+    line-height: 1.4;
     color: var(--c-charcoal);
-    background: #fbf9f5;
-    border: 1px solid var(--c-sand);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #857a69;
     border-radius: 0;
-    transition: border-color 0.3s;
+    transition: border-color 0.25s;
 
-    &:hover {
-      border-color: #b9ab94;
+    &::placeholder {
+      color: #655d52;
+      opacity: 1;
+    }
+
+    &:focus {
+      outline: none;
+      border-bottom-color: var(--c-teak);
+      box-shadow: inset 0 -1px 0 var(--c-teak);
     }
 
     &[aria-invalid='true'] {
-      border-color: var(--c-error);
+      border-bottom-color: var(--c-error);
     }
+  }
+
+  select {
+    appearance: none;
+    padding-right: 32px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%231e1d1b' stroke-width='1.4'%3E%3Cpath d='M1 1.5l7 7 7-7'/%3E%3C/svg%3E")
+      right 4px center no-repeat;
+    cursor: pointer;
   }
 
   textarea {
     resize: vertical;
-  }
-
-  ::placeholder {
-    color: #9a9387;
+    min-height: 120px;
   }
 }
 
 .field__err {
-  font-size: 12px;
+  margin-top: 4px;
+  font-size: 16px;
   color: var(--c-error);
 }
 
 .form__msg {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: flex-start;
-  padding: 16px 18px;
-  font-size: 14px;
-  line-height: 1.6;
-
-  &--ok {
-    background: var(--c-success-bg);
-    border: 1px solid #a9c2a6;
-    color: var(--c-success);
-  }
+  padding: 20px 22px;
+  font-size: 17px;
+  line-height: 1.5;
+  background: #e4e8e0;
+  color: #26382c;
 
   a {
     color: inherit;
-    font-weight: 700;
-  }
-
-  &--info {
-    background: #eef4f0;
-    border: 1px solid #9fc2ad;
-    color: #1f4a35;
+    font-weight: 600;
   }
 
   &--err {
-    background: #f8ece8;
-    border: 1px solid #d7a99c;
+    background: #f3e0da;
     color: var(--c-error);
   }
 }
@@ -108,24 +107,21 @@
 .form__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 20px;
+  gap: 12px 28px;
   align-items: center;
 }
 
 .form__wa {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  letter-spacing: 2px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--c-whatsapp);
-  text-decoration: none;
-  padding: 14px 0;
+  padding-block: 12px;
+  font-weight: 600;
+  color: var(--c-charcoal);
+  text-decoration-color: var(--c-gold-line);
+  text-underline-offset: 0.35em;
 }
 
 .form__note {
-  font-size: 12px;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--c-muted);
 }

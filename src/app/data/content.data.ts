@@ -1,27 +1,4 @@
-import { MEDIA } from './media.config';
-import { ImageRef, Testimonial } from './models';
-
-/** Homepage hero slides. Add `image.src` to show a real photo behind each slide. */
-export const HERO_SLIDES: { eyebrow: string; title: string; text: string; image: ImageRef }[] = [
-  {
-    eyebrow: 'Interior design · Ahmedabad',
-    title: 'Interiors planned with care, built to last.',
-    text: 'Residential and commercial interiors, furniture and turnkey projects — from concept to final handover.',
-    image: MEDIA.hero1,
-  },
-  {
-    eyebrow: 'Modular & custom furniture',
-    title: 'Furniture made in our own factory.',
-    text: 'Wardrobes, storage, TV units, kitchens and bespoke work, produced at our Gota facility and fitted on site.',
-    image: MEDIA.hero2,
-  },
-  {
-    eyebrow: 'Turnkey projects',
-    title: 'One team, from first sketch to handover.',
-    text: 'Civil, electrical, carpentry and finishing coordinated end to end, so your project runs smoothly.',
-    image: MEDIA.hero3,
-  },
-];
+import { Testimonial } from './models';
 
 /** SAMPLE testimonials — replace with real client reviews and set isSample to false. */
 export const TESTIMONIALS: Testimonial[] = [
@@ -48,13 +25,6 @@ export const TESTIMONIALS: Testimonial[] = [
   },
 ];
 
-export const ABOUT_HIGHLIGHTS = [
-  'Practical space planning',
-  'In-house furniture factory',
-  'Coordinated site execution',
-  'Residential & commercial',
-];
-
 export const RESIDENTIAL_SPACES = ['Living room', 'Bedrooms', "Kids' rooms", 'Pooja unit', 'Foyer', 'Dining'];
 export const COMMERCIAL_SPACES = ['Offices', 'Showrooms', 'Retail stores', 'Clinics', 'Cafés & restaurants'];
 export const KITCHEN_FURNITURE = [
@@ -67,7 +37,7 @@ export const KITCHEN_FURNITURE = [
 ];
 
 export const WHY_CHOOSE = [
-  { icon: 'home', title: 'Design + build together', text: 'Interiors, furniture and site work coordinated by one team — no juggling contractors.' },
+  { icon: 'home', title: 'Design and build together', text: 'Interiors, furniture and site work are coordinated by one team, so you are not juggling contractors.' },
   { icon: 'factory', title: 'Our own factory', text: 'Furniture made at our Gota facility, with direct control over materials and finish.' },
   { icon: 'plan', title: 'Practical planning', text: 'Layouts designed for daily use first, with modern aesthetics that last.' },
   { icon: 'check', title: 'Smooth handover', text: 'Detailing, installation and finishing checked before we hand you the keys.' },

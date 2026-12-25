@@ -10,8 +10,9 @@ import { ImageRef } from './models';
  *   1. Put the file in /public/images/ (e.g. /public/images/projects/villa-living.jpg)
  *   2. Change `src` below to '/images/projects/villa-living.jpg'
  *
- * Current photos are SAMPLE stock images (Unsplash) used for presentation only.
- * While a stock photo is used the site adds an "Illustrative photo" label to it; your own photos get no label.
+ * Page images are our own 3D visualisations (RENDERS) and carry a small "3D visualisation" label.
+ * Gallery and guide photos are SAMPLE stock images (Unsplash) and carry an "Illustrative photo" label.
+ * Your own photos get no label.
  * If a photo is removed or fails to load, a labelled placeholder is shown instead.
  */
 
@@ -25,44 +26,65 @@ const img = (id: string, alt: string, placeholder: string, tone = '#cdbfa8'): Im
   tone,
 });
 
-export const MEDIA = {
-  // Homepage hero slides
-  hero1: img('1618221195710-dd6b41faaea6', 'Elegant living room interior', 'Hero 1 · living room', '#8f7f69'),
-  hero2: img('1556911220-bff31c812dba', 'Modern modular kitchen', 'Hero 2 · modular kitchen', '#7d6e5b'),
-  hero3: img('1497366216548-37526070297c', 'Contemporary office interior', 'Hero 3 · office interior', '#6e6455'),
+/** Our own 3D visualisations (public/images/renders). Each has a half-size `-half.webp` version beside it. */
+const render = (name: string, alt: string, placeholder: string, tone: string, width = 1600): ImageRef => ({
+  src: `/images/renders/${name}.webp`,
+  alt,
+  placeholder,
+  tone,
+  render: true,
+  width,
+});
 
+/**
+ * Four rooms of one home that we designed and modelled in 3D.
+ * They show how we think about a space; they are not photos of completed projects.
+ */
+export const RENDERS = {
+  livingRoom: render('living-room', 'Living room with a low oat sofa, teak table and rust leather chair, lit through a teak jaali panel', 'Living room', '#d9cdb9'),
+  livingGarden: render('living-garden', 'Living room looking to the garden, with a teak jaali throwing patterned light on the floor', 'Living room and garden', '#d9cdb9'),
+  livingDrawing: render('living-drawing', 'Line drawing of the same living room', 'Living room drawing', '#efe8dc'),
+  kitchen: render('kitchen', 'Kitchen with a white marble island, fluted teak front, Kota stone splashback and ivory cabinets', 'Kitchen', '#d3c8b6'),
+  bedroom: render('bedroom', 'Bedroom with a teak panel wall behind the bed, linen bedding and sheer curtains', 'Bedroom', '#cfc0aa'),
+  study: render('study', 'Study with wall-to-wall teak shelving, a long desk and dark green-grey plaster', 'Study', '#6f6a5c'),
+  plan: render('plan', 'The whole home seen from above with the roof removed: living room, kitchen, bedroom and study', 'The home from above', '#efe8dc'),
+  livingJaali: render('living-jaali', 'Patterned sunlight from the teak jaali falling across a limestone floor', 'Jaali light', '#d9cdb9', 1000),
+  livingSofa: render('living-sofa', 'Close view of the oat bouclé sofa and its cushions', 'Sofa detail', '#cbbfa9', 1000),
+  kitchenIsland: render('kitchen-island', 'Marble island edge above fluted teak, with a brass pendant', 'Island detail', '#c9bca7', 1000),
+  bedroomWardrobe: render('bedroom-wardrobe', 'Full-height wardrobe in teak and ivory', 'Wardrobe', '#b79f82', 1000),
+  bedroomBedside: render('bedroom-bedside', 'Bedside table under a hanging brass pendant, beside linen bedding', 'Bedside', '#c4b096', 1000),
+  studyJoinery: render('study-joinery', 'Teak shelving fitted wall to wall in the study', 'Study shelving', '#7a6048', 1000),
+} satisfies Record<string, ImageRef>;
+
+export const MEDIA = {
   // About sections
-  aboutMain: img('1600210492486-724fe5c67fb0', 'Warm, modern living space', 'Studio / project photo'),
-  aboutDetail: img('1538688525198-9b88f6f53126', 'Furniture detail', 'Craft detail', '#bbaa90'),
-  founder: img('1556761175-5973dc0f32e7', 'People sitting together in an office', 'Founder / team'),
-  factory: img('1504148455328-c376907d081c', 'Power drill', 'Gota factory', '#bbaa90'),
-  site: img('1503387762-592deb58ef4e', 'Interior plans and drawings', 'Site work', '#d8ccb8'),
+  aboutDetail: RENDERS.livingSofa,
 
   // Services
-  svcInterior: img('1586023492125-27b2c045efd7', 'Interior design for a living room', 'Interior design', '#d2c5af'),
-  svcFurniture: img('1555041469-a586c61ea9bc', 'Sofa', 'Furniture', '#c7b89f'),
-  svcTurnkey: img('1600585154340-be6161a56a0c', 'Modern house', 'Turnkey project', '#bbaa90'),
-  svcExecution: img('1600607687939-ce8a6c25118c', 'Modern living room', 'Site execution', '#d8ccb8'),
+  svcInterior: RENDERS.livingJaali,
+  svcFurniture: RENDERS.bedroomWardrobe,
+  svcTurnkey: RENDERS.plan,
+  svcExecution: RENDERS.kitchenIsland,
 
-  // Homepage feature sections
-  residential: img('1616594039964-ae9021a400a0', 'Residential living room interior', 'Residential interior', '#d2c5af'),
-  commercial: img('1497215728101-856f4ea42174', 'Commercial office interior', 'Commercial interior', '#bfb09a'),
-  kitchen: img('1565538810643-b5bdb714032a', 'Modular kitchen with island', 'Modular kitchen', '#c7b89f'),
-  wardrobe: img('1595428774223-ef52624120d2', 'Built-in wardrobe', 'Wardrobe', '#d8ccb8'),
-  tvUnit: img('1567016432779-094069958ea5', 'Living room with media unit', 'TV unit', '#b3a288'),
-  cta: img('1600121848594-d8644e57abab', 'Living room', 'CTA background photo', '#6e6455'),
+  cta: RENDERS.bedroom,
 
   // Design → reality slider (homepage)
-  transformBefore: img('1503387762-592deb58ef4e', 'Interior design drawings', 'Design stage', '#bfb3a0'),
-  transformAfter: img('1600210492486-724fe5c67fb0', 'Living room', 'Finished space', '#cdbfa8'),
+  transformBefore: RENDERS.livingDrawing,
+  transformAfter: RENDERS.livingRoom,
+
+  // Guides (articles.data.ts uses these)
+  residential: img('1616594039964-ae9021a400a0', 'Residential living room interior', 'Residential interior', '#d2c5af'),
+  kitchen: img('1565538810643-b5bdb714032a', 'Modular kitchen with island', 'Modular kitchen', '#c7b89f'),
+  aboutMain: img('1600210492486-724fe5c67fb0', 'Warm, modern living space', 'Living space'),
+  commercial: img('1497215728101-856f4ea42174', 'Commercial office interior', 'Commercial interior', '#bfb09a'),
 
   // Page banners
-  bannerAbout: img('1493809842364-78817add7ffb', 'Living room interior', 'Page banner photo', '#857560'),
-  bannerServices: img('1600566752355-35792bedcfea', 'Designed interior', 'Page banner photo', '#7d6e5b'),
-  bannerProjects: img('1600573472592-401b489a3cdc', 'Modern building', 'Page banner photo', '#6e6455'),
-  bannerPackages: img('1615874959474-d609969a20ed', 'Bedroom interior', 'Page banner photo', '#8f7f69'),
-  bannerGallery: img('1502005229762-cf1b2da7c5d6', 'Interior styling', 'Page banner photo', '#7d6e5b'),
-  bannerContact: img('1484154218962-a197022b5858', 'Kitchen interior', 'Page banner photo', '#857560'),
+  bannerAbout: RENDERS.plan,
+  bannerServices: RENDERS.kitchen,
+  bannerProjects: RENDERS.livingGarden,
+  bannerGallery: RENDERS.bedroom,
+  bannerContact: RENDERS.study,
+  bannerIdeas: RENDERS.studyJoinery,
 
   // Portfolio (projects.data.ts uses these)
   proj1: img('1600607687939-ce8a6c25118c', '3BHK apartment interior', 'Project photo', '#4a433a'),
@@ -90,7 +112,7 @@ export const MEDIA = {
   gal12: img('1513506003901-1e6a229e2d15', 'Lighting detail', 'Lighting detail', '#b3a288'),
 
   // Social preview image (shown when the site is shared on WhatsApp, Facebook etc.)
-  ogImage: { src: '/og-image.png', alt: 'SBS PROJECTS logo', placeholder: 'Social preview' },
+  ogImage: { src: '/og-image.jpg', alt: 'SBS PROJECTS: interior design, furniture and turnkey projects in Ahmedabad', placeholder: 'Social preview' },
 } satisfies Record<string, ImageRef>;
 
 /**

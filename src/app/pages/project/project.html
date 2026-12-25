@@ -1,0 +1,80 @@
+@if (page(); as p) {
+  <app-page-hero
+    [title]="p.title"
+    [crumb]="p.title"
+    [parent]="{ label: 'Projects', path: '/projects' }"
+    [image]="p.image"
+    [intro]="p.summary"
+    [transitionName]="'plate-' + p.slug"
+  />
+
+  <section class="container section intent" aria-labelledby="intent-title">
+    <h2 class="h3" id="intent-title">{{ p.concept ? 'The idea' : 'The project' }}</h2>
+    <div class="intent__text">
+      @if (p.intent) {
+        <p class="intent__lead">{{ p.intent }}</p>
+      }
+      @if (p.concept) {
+        <p class="muted">This is a design concept, modelled and lit in 3D by us. It is not a photograph of a finished project.</p>
+      }
+      @if (p.facts.length) {
+        <dl class="rows facts">
+          @for (f of p.facts; track f.label) {
+            <div><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></div>
+          }
+        </dl>
+      }
+    </div>
+  </section>
+
+  @if (p.details.length || p.concept) {
+    <div class="study" [class.study--pair]="p.details.length > 1">
+      @if (p.details[0]; as d) {
+        <div class="study__a" appReveal><app-picture [image]="d" [label]="!p.concept" sizes="(max-width: 900px) 100vw, 50vw" /></div>
+      }
+      @if (p.concept; as c) {
+        <section class="study__text" aria-labelledby="plan-title">
+          <h2 class="h2 h2--md" id="plan-title">How it is planned</h2>
+          <dl class="points">
+            @for (pt of c.points; track pt.title) {
+              <div>
+                <dt>{{ pt.title }}</dt>
+                <dd>{{ pt.text }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+      @if (p.details[1]; as d) {
+        <div class="study__b" appReveal><app-picture [image]="d" [label]="!p.concept" sizes="(max-width: 900px) 100vw, 45vw" /></div>
+      }
+    </div>
+  }
+
+  @if (p.concept; as c) {
+    <section class="container section" aria-labelledby="materials-title">
+      <h2 class="h2 materials-title" id="materials-title">Materials in this room</h2>
+      <ul class="materials">
+        @for (m of c.materials; track m.name) {
+          <li>
+            <img [src]="swatch(m.image)" [alt]="m.name + ' sample'" width="600" height="600" loading="lazy" decoding="async" />
+            <h3>{{ m.name }}</h3>
+            <p class="muted">{{ m.note }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <app-cta-band [title]="p.concept ? 'Want a ' + p.concept.room.toLowerCase() + ' planned this carefully?' : 'Planning something similar?'" tone="dark">
+    <a routerLink="/contact" [queryParams]="p.enquiry" class="btn btn--gold">Enquire about this</a>
+    <a [href]="p.whatsapp" target="_blank" rel="noopener" class="link-underline">Ask on WhatsApp</a>
+  </app-cta-band>
+
+  @if (next(); as n) {
+    <nav class="container section next" aria-label="Next in the portfolio">
+      <h2 class="h3">Next room</h2>
+      <app-project-card [item]="n" />
+    </nav>
+  }
+}

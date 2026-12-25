@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { FilterOption } from '../../../data/models';
 
-/** Toggle-button row used by the Projects and Gallery filters. */
+/** Row of toggle buttons used by the Projects and Gallery filters. */
 @Component({
   selector: 'app-filter-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,28 +24,27 @@ import { FilterOption } from '../../../data/models';
     .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 4px 28px;
     }
     .filters__btn {
       min-height: 44px;
-      padding: 12px 20px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 8px 0;
+      font-size: 18px;
+      font-weight: 500;
       cursor: pointer;
       background: transparent;
-      color: var(--c-charcoal);
-      border: 1px solid #cfc2ad;
+      color: var(--c-muted);
+      border: 0;
+      border-bottom: 2px solid transparent;
       transition:
-        background 0.3s,
-        color 0.3s,
-        border-color 0.3s;
+        color 0.25s,
+        border-color 0.25s;
       &:hover {
-        border-color: var(--c-charcoal);
+        color: var(--c-charcoal);
       }
       &.is-active {
-        background: var(--c-charcoal);
-        color: var(--c-ivory);
-        border-color: var(--c-charcoal);
+        color: var(--c-charcoal);
+        border-bottom-color: var(--c-gold-line);
       }
     }
   `,

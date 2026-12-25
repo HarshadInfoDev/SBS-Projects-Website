@@ -1,40 +1,46 @@
 @use '../../../../styles/breakpoints' as bp;
 
 .header {
-  position: relative;
-  z-index: 40;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  color: var(--c-charcoal);
+  border-bottom: 1px solid transparent;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+  view-transition-name: site-header;
+}
+
+.header--solid {
   background: var(--c-ivory);
-  border-bottom: 1px solid var(--c-sand-soft);
+  border-bottom-color: var(--c-sand-soft);
 }
 
 .header__bar {
-  min-height: var(--header-h);
+  height: var(--header-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding-block: 16px;
+  gap: 32px;
 }
 
 .header__nav {
   display: flex;
-  gap: 30px;
-  font-size: 14px;
+  gap: clamp(20px, 2.2vw, 36px);
+  font-size: 18px;
   font-weight: 500;
 
   a {
-    color: var(--c-charcoal);
+    padding: 8px 0;
+    color: inherit;
     text-decoration: none;
-    padding: 6px 0;
-    border-bottom: 1px solid transparent;
-    transition:
-      color 0.3s,
-      border-color 0.3s;
+    background: linear-gradient(var(--c-gold-line), var(--c-gold-line)) 0 calc(100% - 6px) / 0 1px no-repeat;
+    transition: background-size 0.35s var(--ease);
 
     &:hover,
     &.is-active {
-      color: var(--c-gold-deep);
-      border-bottom-color: var(--c-gold-line);
+      background-size: 100% 1px;
     }
   }
 }
@@ -42,36 +48,34 @@
 .header__actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
 }
 
 .header__phone {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--c-charcoal);
+  font-weight: 500;
+  color: inherit;
   text-decoration: none;
+  white-space: nowrap;
 
-  app-icon {
-    color: var(--c-gold-deep);
+  &:hover {
+    text-decoration: underline;
   }
 }
 
 .header__cta {
   min-height: 46px;
-  padding: 13px 22px;
-  letter-spacing: 2px;
+  padding: 8px 22px;
+  white-space: nowrap;
 }
 
 .header__toggle {
   display: none;
   width: 48px;
   height: 48px;
-  border: 1px solid var(--c-charcoal);
+  margin-right: -11px;
+  border: 0;
   background: transparent;
-  color: var(--c-charcoal);
+  color: inherit;
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -79,43 +83,11 @@
 
 .mobile-menu {
   display: none;
-  flex-direction: column;
-  background: var(--c-charcoal);
-  padding: 12px var(--gutter) 28px;
-  animation: rise 0.4s var(--ease) both;
+}
 
-  > a {
-    color: var(--c-ivory);
-    text-decoration: none;
-    font-family: var(--f-display);
-    font-size: 28px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--c-charcoal-2);
-
-    &.is-active {
-      color: var(--c-gold);
-    }
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 22px;
-
-    .btn {
-      flex: 1 1 140px;
-    }
-  }
-
-  &__call {
-    border-color: var(--c-gold);
-    color: var(--c-gold);
-
-    &:hover {
-      background: var(--c-gold);
-      color: var(--c-charcoal);
-    }
+@media (max-width: 1240px) {
+  .header__phone {
+    display: none;
   }
 }
 
@@ -130,6 +102,44 @@
   }
 
   .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
     display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--c-ivory);
+    padding: calc(var(--header-h) + 24px) var(--gutter) calc(28px + env(safe-area-inset-bottom));
+
+    > a {
+      padding: 6px 0;
+      color: var(--c-charcoal);
+      text-decoration: none;
+      font-family: var(--f-display);
+      font-weight: 300;
+      font-size: clamp(38px, 11vw, 64px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+
+      &.is-active {
+        text-decoration: underline;
+        text-decoration-color: var(--c-gold-line);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.18em;
+      }
+    }
+  }
+
+  .mobile-menu__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 32px;
+
+    .btn {
+      flex: 1 1 220px;
+    }
   }
 }

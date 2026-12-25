@@ -1,0 +1,560 @@
+@use '../../../../styles/breakpoints' as bp;
+
+// The base layout is a plain, readable page: hero image, then each room with its still.
+// With scripting and motion allowed it becomes one pinned stage that the scroll walks through.
+:host {
+  display: block;
+}
+
+.walk {
+  position: relative;
+  background: var(--c-ivory);
+}
+
+.walk__media {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: #ddd3c3;
+}
+
+.still,
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+canvas {
+  display: none;
+}
+
+// ---------- opening ----------
+.intro {
+  position: absolute;
+  top: calc(var(--header-h) + clamp(12px, 5.5svh, 72px));
+  left: var(--bleed);
+  z-index: 3;
+  width: min(46vw, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.6svh, 28px);
+  transition:
+    opacity 0.45s,
+    visibility 0.45s;
+}
+
+.intro__title {
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: clamp(44px, min(6.1vw, 11.5svh), 104px);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.intro__text {
+  max-width: 34ch;
+  font-size: clamp(18px, 1.45vw, 22px);
+  line-height: 1.45;
+}
+
+.cue {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 0;
+  min-height: 52px;
+  padding: 0 24px 0 var(--bleed);
+  border: 0;
+  background: var(--c-ivory);
+  color: var(--c-charcoal);
+  font-weight: 600;
+  font-size: 17px;
+  cursor: pointer;
+  display: none;
+  transition:
+    opacity 0.45s,
+    visibility 0.45s;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--c-gold-line);
+    transform-origin: left;
+    animation: cue 2.8s var(--ease) infinite;
+  }
+}
+
+@keyframes cue {
+  0% {
+    transform: scaleX(0);
+  }
+  55%,
+  80% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+// ---------- rooms: plain page version ----------
+.spots,
+.block__nav,
+.finish,
+.plan__again {
+  display: none;
+}
+
+.room,
+.plan {
+  padding: 0 var(--bleed) clamp(56px, 8vw, 112px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.room__still {
+  width: 100vw;
+  height: auto;
+  margin: 0 calc(-1 * var(--bleed)) 14px;
+  max-width: none;
+}
+
+.room__title {
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: clamp(36px, 3.7vw, 58px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.room__text {
+  max-width: 40ch;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--c-text);
+
+  strong {
+    font-weight: 600;
+    color: var(--c-charcoal);
+  }
+}
+
+// ---------- the walk ----------
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .walk {
+    height: 880vh;
+  }
+
+  .walk__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .walk__media {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  canvas {
+    display: block;
+    opacity: 0;
+    transition: opacity 0.9s;
+  }
+
+  .walk--live canvas {
+    opacity: 1;
+  }
+
+  .still:not(.still--first) {
+    opacity: 0;
+    transition: opacity 0.7s;
+
+    &.is-on {
+      opacity: 1;
+    }
+  }
+
+  // sits beside its text, as the live plan does
+  .still--plan {
+    box-sizing: border-box;
+    padding: var(--header-h) 0 0 38%;
+    object-fit: contain;
+    background: var(--c-ivory);
+  }
+
+  .room__still {
+    display: none;
+  }
+
+  .is-away {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .cue {
+    display: block;
+  }
+
+  // Title block, flush to the corner like the label on a drawing sheet
+  .block {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    bottom: 0;
+    width: min(33vw, 520px);
+    min-width: 400px;
+    background: var(--c-ivory);
+    will-change: transform; // its own layer, so the 3D canvas behind is never partly skipped
+    transition:
+      opacity 0.4s,
+      transform 0.6s var(--ease),
+      visibility 0.4s;
+
+    &.is-away {
+      transform: translateY(24px);
+    }
+  }
+
+  .block__rooms {
+    display: grid;
+  }
+
+  .room {
+    grid-area: 1 / 1;
+    padding: clamp(26px, 2.6vw, 40px) clamp(24px, 2.6vw, 40px) clamp(18px, 1.6vw, 24px) var(--gutter);
+    gap: 14px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s,
+      visibility 0.35s;
+
+    &.is-on {
+      opacity: 1;
+      visibility: visible;
+      transition-delay: 0.15s;
+    }
+  }
+
+  .room__text {
+    min-height: 4.35em;
+  }
+
+  .room__link {
+    margin-top: auto;
+  }
+
+  .block__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    padding: 6px 16px 10px var(--gutter);
+    border-top: 1px solid var(--c-sand);
+
+    button {
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--c-muted);
+      font-size: 16px;
+      cursor: pointer;
+
+      &:hover,
+      &.is-on {
+        color: var(--c-charcoal);
+      }
+
+      &.is-on {
+        font-weight: 600;
+        box-shadow: inset 0 -2px 0 var(--c-gold-line);
+      }
+    }
+  }
+
+  .walk--live .finish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+
+  .finish__label {
+    font-size: 16px;
+    color: var(--c-muted);
+  }
+
+  .finish__row {
+    display: flex;
+    gap: 2px;
+  }
+
+  .finish__btn {
+    width: 44px;
+    height: 44px;
+    padding: 6px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      display: block;
+      height: 100%;
+      background: var(--swatch);
+      box-shadow: inset 0 0 0 1px rgba(30, 29, 27, 0.18);
+    }
+
+    &[aria-pressed='true']::before {
+      outline: 2px solid var(--c-charcoal);
+      outline-offset: 2px;
+    }
+  }
+
+  .plan {
+    position: absolute;
+    z-index: 3;
+    left: var(--bleed);
+    top: 50%;
+    width: min(34vw, 540px);
+    padding: 0;
+    gap: 22px;
+    transform: translateY(-50%);
+    transition:
+      opacity 0.5s,
+      visibility 0.5s;
+  }
+
+  .plan .h2 {
+    font-size: clamp(34px, 3.9vw, 62px);
+  }
+
+  .plan .lead {
+    max-width: 40ch;
+  }
+
+  .plan__again {
+    display: inline-block;
+    padding-inline: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  // Points of interest, placed over the live view
+  .walk--live .spots {
+    display: block;
+  }
+
+  .spot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.35s;
+
+    span {
+      position: absolute;
+      inset: 14px;
+      background: var(--c-ivory);
+      box-shadow:
+        0 0 0 1px var(--c-charcoal),
+        0 0 0 6px rgba(247, 243, 236, 0.55);
+      transform: rotate(45deg);
+      transition:
+        background 0.25s,
+        inset 0.25s var(--ease);
+    }
+
+    &:hover span,
+    &.is-open span {
+      inset: 12px;
+      background: var(--c-gold);
+    }
+
+    &.is-near {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+}
+
+// ---------- phones and portrait tablets ----------
+@media (max-width: 900px) and (max-aspect-ratio: 1/1), (max-aspect-ratio: 4/5) {
+  .intro {
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    top: calc(var(--header-h) + clamp(8px, 2.5svh, 32px));
+  }
+
+  .intro__title {
+    font-size: clamp(42px, 11.6vw, 84px);
+    max-width: 11ch;
+  }
+
+  .intro__text {
+    max-width: 27ch;
+  }
+
+  .cue {
+    padding-left: var(--gutter);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 900px) and (max-aspect-ratio: 1/1),
+  (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 4/5) {
+  .walk {
+    height: 760vh;
+  }
+
+  .block {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .room {
+    padding: 20px var(--gutter) 8px;
+    gap: 10px;
+  }
+
+  .room__title {
+    font-size: 36px;
+  }
+
+  .room__text {
+    font-size: 18px;
+    line-height: 1.4;
+    min-height: 2.8em;
+  }
+
+  .block__nav {
+    justify-content: space-between;
+    gap: 0 10px;
+    padding: 0 var(--gutter);
+  }
+
+  .still--plan {
+    padding: 46svh 0 64px;
+    object-position: top;
+  }
+
+  .plan {
+    top: calc(var(--header-h) + 12px);
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    gap: 14px;
+    transform: none;
+  }
+
+  .plan .lead {
+    font-size: 17px;
+    line-height: 1.45;
+  }
+}
+
+// The phone contact bar sits over the bottom edge
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: bp.$bp-mobile) {
+  .block {
+    bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+
+  .cue {
+    bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}
+
+// Short, wide windows (phones held sideways)
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .intro {
+    top: calc(var(--header-h) + 6px);
+    gap: 12px;
+    width: 52vw;
+  }
+
+  .intro__title {
+    font-size: 40px;
+    max-width: none;
+  }
+
+  .cue {
+    display: none;
+  }
+
+  .block {
+    width: 44vw;
+    min-width: 0;
+  }
+
+  .room {
+    padding-block: 16px 8px;
+    gap: 8px;
+  }
+
+  .room__title,
+  .plan .h2 {
+    font-size: 30px;
+  }
+
+  .room__text,
+  .plan .lead {
+    min-height: 0;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .plan {
+    top: calc(var(--header-h) + 12px);
+    gap: 10px;
+    transform: none;
+  }
+
+  .plan__again {
+    display: none;
+  }
+
+  .walk .block__nav {
+    gap: 0 14px;
+    padding-right: 8px;
+  }
+
+  .finish,
+  .walk--live .finish,
+  .intro__text {
+    display: none;
+  }
+}
+
+// The floating WhatsApp button shares the bottom right corner at these widths
+@media (min-width: 641px) and (max-width: 1060px) {
+  .block__nav {
+    padding-right: 68px;
+  }
+}

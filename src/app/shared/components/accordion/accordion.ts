@@ -53,8 +53,9 @@ import { Faq } from '../../../data/models';
       border: 0;
       padding: 24px 0;
       font-family: var(--f-display);
-      font-size: 24px;
-      font-weight: 600;
+      font-size: clamp(22px, 1.9vw, 28px);
+      line-height: 1.2;
+      font-weight: 400;
       color: var(--c-charcoal);
       text-align: left;
       cursor: pointer;
@@ -71,8 +72,8 @@ import { Faq } from '../../../data/models';
         left: 0;
         right: 0;
         top: 50%;
-        height: 1.5px;
-        background: var(--c-gold-deep);
+        height: 1px;
+        background: var(--c-charcoal);
         transition: transform 0.35s var(--ease);
       }
       &::after {
@@ -93,11 +94,9 @@ import { Faq } from '../../../data/models';
         grid-template-rows: 1fr;
       }
       p {
-        padding: 0 0 24px;
-        font-size: 15px;
-        line-height: 1.8;
+        padding: 0 0 28px;
         color: var(--c-text);
-        max-width: 720px;
+        max-width: 62ch;
       }
     }
   `,

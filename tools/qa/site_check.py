@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4300'
 OUT = os.environ.get('QA_OUT', 'qa-output')
 os.makedirs(OUT, exist_ok=True)
-PAGES = ['/', '/about/', '/services/', '/projects/', '/packages/', '/gallery/', '/contact/', '/ideas/', '/ideas/2bhk-3bhk-interior-design-ahmedabad/', '/ideas/modular-kitchen-design-guide/', '/ideas/interior-design-budget-guide/', '/ideas/office-interior-design-checklist/']
+PAGES = ['/', '/about/', '/services/', '/projects/', '/projects/living-room-jaali-light/', '/projects/stone-and-teak-kitchen/', '/projects/quiet-bedroom/', '/projects/home-study-workspace/', '/gallery/', '/contact/', '/ideas/', '/ideas/2bhk-3bhk-interior-design-ahmedabad/', '/ideas/modular-kitchen-design-guide/', '/ideas/interior-design-budget-guide/', '/ideas/office-interior-design-checklist/']
 VIEWS = {'desktop': (1440, 900), 'tablet': (834, 1112), 'mobile': (390, 844)}
 results = []
 
@@ -20,7 +20,7 @@ def ignorable(msg):
     return False
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None)
     samples = False  # True when SITE.showSampleContent is on
     texts = {}
     for vname, (w, h) in VIEWS.items():
@@ -40,7 +40,7 @@ with sync_playwright() as p:
             ok(f'[{vname}] {path} no horizontal scroll', sw <= w + 1, f'scrollWidth={sw}')
             if vname == 'mobile':
                 text = page.evaluate("() => { const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach((e) => e.remove()); return c.textContent; }")
-                samples = samples or 'Sample project cards' in text
+                samples = samples or 'Sample projects, for preview only' in text
                 texts[path] = text
             ok(f'[{vname}] {path} has one h1', page.locator('h1').count() == 1, str(page.locator('h1').count()))
             if vname == 'desktop':
@@ -48,7 +48,8 @@ with sync_playwright() as p:
                 page.evaluate('''async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 120)); } window.scrollTo(0, 0); }''')
                 page.wait_for_timeout(2500)
                 broken = page.evaluate('''async () => {
-                  const imgs = [...document.querySelectorAll('img')];
+                  // images in a layout this screen does not use are never requested, so they are not checked
+                  const imgs = [...document.querySelectorAll('img')].filter(i => i.getClientRects().length > 0);
                   for (const i of imgs) {            // view each photo like a visitor would
                     if (i.naturalWidth > 0) continue;
                     i.scrollIntoView({ block: 'center' });
@@ -78,8 +79,10 @@ with sync_playwright() as p:
 
     if not samples:
         for path, text in texts.items():
-            left = [w for w in ('[', 'Sample', 'coming soon', 'Most chosen') if w in text]
+            left = [w for w in ('[', 'Sample', 'coming soon') if w in text]
             ok(f'{path} shows no placeholders or samples', not left, str(left))
+    for path, text in texts.items():
+        ok(f'{path} does not mention packages', 'package' not in text.lower())
 
     # ---------- Functional checks ----------
     ctx = b.new_context(viewport={'width': 1440, 'height': 900})
@@ -88,7 +91,7 @@ with sync_playwright() as p:
     page.goto(BASE + '/', wait_until='networkidle')
 
     # nav links
-    for label, path in [('About', '/about'), ('Services', '/services'), ('Projects', '/projects'), ('Packages', '/packages'), ('Gallery', '/gallery'), ('Contact', '/contact'), ('Home', '/')]:
+    for label, path in [('About', '/about'), ('Services', '/services'), ('Projects', '/projects'), ('Gallery', '/gallery'), ('Contact', '/contact'), ('Home', '/')]:
         page.locator('header nav[aria-label="Main"] a', has_text=label).click()
         try:
             page.wait_for_url(lambda u: u.rstrip('/').endswith(path.rstrip('/')), timeout=8000)
@@ -97,35 +100,29 @@ with sync_playwright() as p:
         ok(f'nav → {label}', page.url.rstrip('/').endswith(path.rstrip('/')) , page.url)
 
 
-    # hero dots
-    page.locator('.hero__dot').nth(2).click(); page.wait_for_timeout(300)
-    ok('hero slide 3 via dot', 'One team' in page.locator('.hero__title').inner_text())
+    # homepage walk: each room's text appears in turn, controls work, and the plan ends it
+    page.goto(BASE + '/?3d=off', wait_until='networkidle')
+    ok('walk: headline shows first', page.locator('.intro').is_visible() and page.locator('.intro__title').inner_text().startswith('Interiors planned'))
+    go = "f => { const r = document.querySelector('.walk').getBoundingClientRect(); scrollTo(0, scrollY + r.top + f * (r.height - innerHeight)); }"
+    for f, title in ((0.2, 'The living room'), (0.4, 'The kitchen'), (0.6, 'The bedroom'), (0.78, 'The study')):
+        page.evaluate(go, f); page.wait_for_timeout(1500)
+        ok(f'walk: {title}', page.locator('.room.is-on .room__title').inner_text() == title)
+    page.locator('.block__nav button', has_text='Kitchen').click(); page.wait_for_timeout(3000)
+    ok('walk: room buttons jump', page.locator('.room.is-on .room__title').inner_text() == 'The kitchen')
+    page.evaluate(go, 1); page.wait_for_timeout(1500)
+    ok('walk: ends on the plan', page.locator('.plan h2').is_visible() and not page.locator('.block').is_visible())
 
-    # before/after
-    rng = page.locator('.ba__range')
-    rng.fill('20'); page.wait_for_timeout(100)
-    ok('before/after slider moves', '20%' in (page.locator('.ba').get_attribute('style') or ''))
+    # reduced motion: the rooms are an ordinary page, all readable without pinned scrolling
+    calm = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce').new_page()
+    calm.goto(BASE + '/', wait_until='networkidle')
+    ok('reduced motion: rooms laid out as a page', calm.locator('.room').count() == 4 and all(calm.locator('.room__title').nth(i).is_visible() for i in range(4)))
+    ok('reduced motion: no 3D files requested', calm.evaluate("performance.getEntriesByType('resource').every(r => !r.name.includes('/scene/'))"))
+    calm.close()
 
-    # estimator
-    page.locator('.est__chip', has_text='2 BHK').click()
-    v1 = page.locator('.est__value').inner_text()
-    page.locator('.est__chip', has_text='Turnkey Luxe').click()
-    v2 = page.locator('.est__value').inner_text()
-    ok('estimator updates range', v1 != v2 and '₹' in v2, f'{v1} → {v2}')
-    href = page.locator('.est__result a').get_attribute('href')
-    ok('estimator WhatsApp link prefilled', href.startswith('https://wa.me/919725116224?text=') and '2%20BHK' in href, href[:80])
-
-    if samples:
-        # testimonials
-        t1 = page.locator('.t__quote').inner_text()
-        page.get_by_label('Next testimonial').click(); page.wait_for_timeout(100)
-        ok('testimonial next', page.locator('.t__quote').inner_text() != t1)
-
-        # featured lightbox
-        page.locator('.featured app-project-card').first.click(); page.wait_for_timeout(200)
-        ok('featured lightbox opens', page.locator('.lb').count() == 1)
-        page.keyboard.press('Escape'); page.wait_for_timeout(200)
-        ok('lightbox closes on Esc', page.locator('.lb').count() == 0)
+    # drawing / finished room slider on the homepage
+    if page.locator('.ba__range').count():
+        page.locator('.ba__range').first.fill('20'); page.wait_for_timeout(100)
+        ok('before/after slider moves', '20%' in (page.locator('.ba').first.get_attribute('style') or ''))
 
     # form validation (home)
     page.locator('#home-form button[type=submit]').click(); page.wait_for_timeout(200)
@@ -149,19 +146,47 @@ with sync_playwright() as p:
     # projects filters
     page.goto(BASE + '/projects/', wait_until='networkidle')
     if samples:
-        ok('projects all = 9', page.locator('app-project-card').count() == 9)
+        completed = page.locator('.wall').first.locator('app-project-card')
         for label, n in [('Residential', 3), ('Commercial', 2), ('Kitchen', 2), ('Bedroom', 2), ('All', 9)]:
             page.locator('.filters__btn', has_text=label).click(); page.wait_for_timeout(150)
-            ok(f'projects filter {label} = {n}', page.locator('app-project-card').count() == n, str(page.locator('app-project-card').count()))
+            ok(f'projects filter {label} = {n}', completed.count() == n, str(completed.count()))
         page.goto(BASE + '/projects?category=commercial', wait_until='networkidle')
-        ok('projects ?category=commercial preselects', page.locator('app-project-card').count() == 2)
+        ok('projects ?category=commercial preselects', completed.count() == 2)
+
+    # design concepts
+    page.goto(BASE + '/projects/', wait_until='networkidle')
+    ok('projects lists 4 design concepts', page.locator('.concepts app-project-card').count() == 4)
+    ok('projects says concepts are not finished projects', 'not finished projects' in page.locator('main').inner_text())
+    page.locator('.concepts app-project-card a').first.click(); page.wait_for_timeout(900)
+    ok('concept opens from its plate', '/projects/living-room-jaali-light' in page.url and page.evaluate('scrollY') < 5, page.url)
+    ok('concept shows materials', page.locator('.materials li').count() >= 3)
+    page.locator('.next app-project-card a').click(); page.wait_for_timeout(900)
+    ok('next concept opens', '/projects/stone-and-teak-kitchen' in page.url and 'Stone and teak' in page.locator('h1').inner_text(), page.url)
+    ok('next concept updates title and canonical', 'Stone and teak' in page.title() and 'stone-and-teak-kitchen' in page.locator('link[rel=canonical]').get_attribute('href'))
+    page.locator('main a', has_text='Enquire about this').click(); page.wait_for_timeout(700)
+    ok('concept enquiry is prefilled', page.input_value('#contact-type') == 'Modular kitchen' and 'Stone and teak' in page.input_value('#contact-msg'), page.url)
+
+    # budget planner (Contact page)
+    page.goto(BASE + '/contact/#planner', wait_until='networkidle')
+    if page.locator('app-estimator').count():
+        page.locator('.est__chip', has_text='2 BHK').click()
+        v1 = page.locator('.est__value').inner_text()
+        page.locator('.est__chip', has_text='Bespoke').click()
+        v2 = page.locator('.est__value').inner_text()
+        ok('planner updates range', v1 != v2 and '₹' in v2, f'{v1} → {v2}')
+        href = page.locator('.est__result a').get_attribute('href')
+        ok('planner WhatsApp link prefilled', href.startswith('https://wa.me/919725116224?text=') and '2%20BHK' in href, href[:80])
+
+    # the removed Packages page redirects to Contact
+    page.goto(BASE + '/packages/', wait_until='load'); page.wait_for_timeout(1500)
+    ok('old /packages/ address goes to contact', page.url.rstrip('/').endswith('/contact'), page.url)
 
     # gallery
     page.goto(BASE + '/gallery/', wait_until='networkidle')
     page.locator('.filters__btn', has_text='Kitchen').click(); page.wait_for_timeout(150)
-    ok('gallery filter kitchen = 2', page.locator('.tile').count() == 2)
+    ok('gallery filter kitchen = 4', page.locator('.tile').count() == 4, str(page.locator('.tile').count()))
     page.locator('.filters__btn', has_text='All').click(); page.wait_for_timeout(150)
-    page.locator('.tile__btn').nth(0).click(); page.wait_for_timeout(200)
+    page.locator('.tile').nth(0).click(); page.wait_for_timeout(200)
     ok('gallery lightbox opens', page.locator('.lb').count() == 1)
     first = page.locator('.lb__title').inner_text()
     page.keyboard.press('ArrowRight'); page.wait_for_timeout(150)
@@ -169,16 +194,11 @@ with sync_playwright() as p:
     page.get_by_label('Close viewer').click(); page.wait_for_timeout(150)
     ok('lightbox close button', page.locator('.lb').count() == 0)
 
-    # packages FAQ + table
-    page.goto(BASE + '/packages/', wait_until='networkidle')
-    if samples:
-        ok('comparison table rows', page.locator('table tbody tr').count() == 10)
+    # services FAQ
+    page.goto(BASE + '/services/', wait_until='networkidle')
     btns = page.locator('.acc__btn')
     btns.nth(2).click(); page.wait_for_timeout(200)
     ok('FAQ opens item 3', btns.nth(2).get_attribute('aria-expanded') == 'true' and btns.nth(0).get_attribute('aria-expanded') == 'false')
-    if samples:
-        page.locator('app-package-card a', has_text='Enquire').nth(1).click(); page.wait_for_timeout(400)
-        ok('package enquire → contact prefilled', 'package=Signature' in page.url and 'Signature' in page.input_value('#contact-msg'), page.url)
 
     # services enquire → contact type preset
     page.goto(BASE + '/services/', wait_until='networkidle')
@@ -191,8 +211,8 @@ with sync_playwright() as p:
 
     # guides
     page.goto(BASE + '/ideas/', wait_until='networkidle')
-    ok('ideas lists 4 guides', page.locator('.grid > li').count() == 4)
-    page.locator('.grid a').first.click(); page.wait_for_timeout(500)
+    ok('ideas lists 4 guides', page.locator('.guides > li').count() == 4)
+    page.locator('.guides a').first.click(); page.wait_for_timeout(500)
     ok('guide opens from list', '/ideas/2bhk-3bhk-interior-design-ahmedabad/' in page.url, page.url)
     ok('guide has share links', page.locator('app-share-links a').count() == 3)
     ok('guide has next-step links', page.locator('.article__next a').count() >= 2)
@@ -202,6 +222,7 @@ with sync_playwright() as p:
 
     # 404
     page.goto(BASE + '/does-not-exist', wait_until='networkidle')
+    ok('404 page helps the visitor on', 'no room at this address' in page.locator('h1').inner_text())
     ctx.close()
 
     # mobile menu
@@ -211,8 +232,12 @@ with sync_playwright() as p:
     ok('mobile: desktop nav hidden', not page.locator('header nav[aria-label="Main"]').is_visible())
     page.get_by_label('Open menu').click(); page.wait_for_timeout(300)
     ok('mobile menu opens', page.locator('#mobile-menu').is_visible())
-    page.locator('#mobile-menu a', has_text='Packages').click(); page.wait_for_timeout(400)
-    ok('mobile menu navigates + closes', page.url.rstrip('/').endswith('/packages') and page.locator('#mobile-menu').count() == 0)
+    ok('mobile menu locks the page behind it', page.evaluate("getComputedStyle(document.body).overflowY") == 'hidden')
+    page.keyboard.press('Escape'); page.wait_for_timeout(200)
+    ok('mobile menu closes on Esc and returns focus', page.locator('#mobile-menu').count() == 0 and page.evaluate("document.activeElement.className") == 'header__toggle')
+    page.get_by_label('Open menu').click(); page.wait_for_timeout(300)
+    page.locator('#mobile-menu a', has_text='Services').click(); page.wait_for_timeout(700)
+    ok('mobile menu navigates + closes', page.url.rstrip('/').endswith('/services') and page.locator('#mobile-menu').count() == 0 and page.evaluate("document.body.style.overflow") == '')
     ok('mobile quick-contact bar visible', page.locator('.mobile-bar').is_visible())
     ok('desktop WhatsApp float hidden on mobile', not page.locator('.wa-float').is_visible())
     ctx.close()

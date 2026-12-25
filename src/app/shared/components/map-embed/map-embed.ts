@@ -15,7 +15,7 @@ import { Icon } from '../icon/icon';
       } @else {
         <button type="button" class="map__load" (click)="loaded.set(true)">
           <app-icon name="pin" [size]="28" [stroke]="1.3" />
-          <span>Show map · {{ title() }}</span>
+          <span>Show {{ title().toLowerCase() }} on the map</span>
         </button>
       }
     </div>
@@ -36,10 +36,7 @@ import { Icon } from '../icon/icon';
     .map {
       position: relative;
       aspect-ratio: 16 / 10;
-      background:
-        linear-gradient(var(--c-sand-soft) 1px, transparent 1px) 0 0 / 40px 40px,
-        linear-gradient(90deg, var(--c-sand-soft) 1px, transparent 1px) 0 0 / 40px 40px,
-        #e9e1d3;
+      background: var(--c-sand-soft);
     }
     iframe,
     .map__load {
@@ -57,11 +54,8 @@ import { Icon } from '../icon/icon';
       gap: 12px;
       background: transparent;
       cursor: pointer;
-      color: var(--c-gold-deep);
-      font-size: 12px;
-      letter-spacing: 2px;
-      font-weight: 700;
-      text-transform: uppercase;
+      color: var(--c-teak);
+      font-weight: 600;
       span {
         color: var(--c-charcoal);
       }
@@ -81,11 +75,12 @@ import { Icon } from '../icon/icon';
         gap: 4px;
       }
       strong {
-        font-size: 16px;
+        font-size: 20px;
+        font-weight: 600;
       }
     }
     .map__addr {
-      font-size: 14px;
+      font-size: 17px;
       color: var(--c-text);
     }
   `,

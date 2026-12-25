@@ -1,48 +1,41 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { isStockPhoto } from '../../core/image-loader';
 import { SeoService } from '../../core/seo.service';
+import { CONCEPTS } from '../../data/concepts.data';
 import {
-  ABOUT_HIGHLIGHTS,
   COMMERCIAL_SPACES,
   KITCHEN_FURNITURE,
   PROCESS_STEPS,
   RESIDENTIAL_SPACES,
   WHY_CHOOSE,
 } from '../../data/content.data';
-import { ESTIMATOR } from '../../data/estimator.config';
-import { MEDIA } from '../../data/media.config';
-import { PACKAGES, PACKAGES_ARE_SAMPLE } from '../../data/packages.data';
+import { MEDIA, RENDERS } from '../../data/media.config';
 import { SERVICES } from '../../data/services.data';
+import { fromConcept, fromProject } from '../../data/showcase';
 import { SITE, whatsappLink } from '../../data/site.config';
-import { PROJECTS_ARE_SAMPLE, SHOW_PACKAGES, SHOW_VIDEO, VISIBLE_PROJECTS } from '../../data/visible-content';
+import { SHOW_VIDEO, VISIBLE_PROJECTS } from '../../data/visible-content';
 import { BeforeAfter } from '../../shared/components/before-after/before-after';
 import { EnquiryForm } from '../../shared/components/enquiry-form/enquiry-form';
-import { Estimator } from '../../shared/components/estimator/estimator';
-import { HeroSlider } from '../../shared/components/hero-slider/hero-slider';
-import { Icon } from '../../shared/components/icon/icon';
-import { Lightbox } from '../../shared/components/lightbox/lightbox';
-import { PackageCard } from '../../shared/components/package-card/package-card';
 import { Picture } from '../../shared/components/picture/picture';
 import { ProjectCard } from '../../shared/components/project-card/project-card';
 import { Testimonials } from '../../shared/components/testimonials/testimonials';
 import { VideoShowcase } from '../../shared/components/video-showcase/video-showcase';
+import { Walkthrough } from '../../shared/components/walkthrough/walkthrough';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
+
+/** "Living room, bedrooms, kids' rooms": a list that reads as one line of text. */
+const asLine = (items: string[]): string => items.map((s, i) => (i ? s.charAt(0).toLowerCase() + s.slice(1) : s)).join(', ');
 
 @Component({
   selector: 'app-home',
   imports: [
     RouterLink,
-    HeroSlider,
+    Walkthrough,
     Picture,
-    Icon,
     ProjectCard,
-    PackageCard,
     Testimonials,
     EnquiryForm,
-    Lightbox,
     BeforeAfter,
-    Estimator,
     VideoShowcase,
     RevealDirective,
   ],
@@ -53,25 +46,21 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 export class HomePage {
   protected readonly site = SITE;
   protected readonly media = MEDIA;
+  protected readonly renders = RENDERS;
   protected readonly services = SERVICES;
-  protected readonly featured = VISIBLE_PROJECTS.filter((p) => p.featured).slice(0, 3);
-  protected readonly featuredLightbox = this.featured.map((p) => ({ title: `${p.name} — ${p.type}`, image: p.image }));
-  protected readonly projectsAreSample = PROJECTS_ARE_SAMPLE;
-  protected readonly transformIsStock = isStockPhoto(MEDIA.transformAfter.src);
-  protected readonly packages = PACKAGES;
-  protected readonly showPackages = SHOW_PACKAGES;
-  protected readonly packagesAreSample = PACKAGES_ARE_SAMPLE;
-  protected readonly highlights = ABOUT_HIGHLIGHTS;
-  protected readonly residential = RESIDENTIAL_SPACES;
-  protected readonly commercial = COMMERCIAL_SPACES;
+  /** Service whose picture is showing beside the list. */
+  protected readonly service = signal(0);
+  protected readonly hasProjects = VISIBLE_PROJECTS.length > 0;
+  protected readonly work = this.hasProjects
+    ? [...VISIBLE_PROJECTS].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 4).map(fromProject)
+    : CONCEPTS.map(fromConcept);
+  protected readonly residential = asLine(RESIDENTIAL_SPACES);
+  protected readonly commercial = asLine(COMMERCIAL_SPACES);
   protected readonly kitchenItems = KITCHEN_FURNITURE;
   protected readonly why = WHY_CHOOSE;
   protected readonly steps = PROCESS_STEPS;
-  protected readonly estimatorOn = ESTIMATOR.enabled;
-  protected readonly ratesAreSample = ESTIMATOR.ratesAreSample;
   protected readonly showVideo = SHOW_VIDEO;
   protected readonly whatsapp = whatsappLink();
-  protected readonly lightboxIndex = signal<number | null>(null);
 
   constructor() {
     inject(SeoService).set({

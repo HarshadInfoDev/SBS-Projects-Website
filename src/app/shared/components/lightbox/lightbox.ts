@@ -10,6 +10,7 @@ import {
   model,
   viewChild,
 } from '@angular/core';
+import { isStockPhoto } from '../../../core/image-loader';
 import { ImageRef } from '../../../data/models';
 import { Icon } from '../icon/icon';
 import { Picture } from '../picture/picture';
@@ -29,6 +30,11 @@ export interface LightboxItem {
   styleUrl: './lightbox.scss',
 })
 export class Lightbox {
+  /** Says what a picture is when it is not a photo of our own work. */
+  protected kind(image: ImageRef): string {
+    return image.render ? '3D visualisation' : isStockPhoto(image.src) ? 'illustrative photo' : '';
+  }
+
   readonly items = input.required<LightboxItem[]>();
   /** Index of the open photo, or null when closed. */
   readonly index = model<number | null>(null);

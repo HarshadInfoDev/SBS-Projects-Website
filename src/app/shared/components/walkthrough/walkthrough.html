@@ -1,0 +1,109 @@
+<section #root class="walk" [class.walk--live]="live()" [class.walk--stills]="stills()" [attr.data-header-clear]="pinned() ? '' : null" aria-label="A walk through a home">
+  <div class="walk__stage">
+    <div class="walk__media" aria-hidden="true">
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset="images/renders/living-room-tall.webp" />
+        <img
+          class="still still--first"
+          src="images/renders/living-room.webp"
+          srcset="images/renders/living-room-half.webp 800w, images/renders/living-room.webp 1600w"
+          sizes="100vw"
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+      @if (stills()) {
+        @for (r of rooms; track r.id) {
+          <img class="still" [class.is-on]="room() === r.id" [src]="'images/renders/' + r.still + '.webp'" alt="" decoding="async" />
+        }
+        <img class="still still--plan" [class.is-on]="atPlan()" src="images/renders/plan.webp" alt="" decoding="async" />
+      }
+      <canvas #canvas></canvas>
+    </div>
+
+    <div class="intro" [class.is-away]="!atStart()">
+      <h1 class="intro__title">Interiors planned with care, built to last</h1>
+      <p class="intro__text">
+        SBS PROJECTS designs, makes and fits homes and workplaces in Ahmedabad, with furniture from our own factory.
+      </p>
+      <div class="btn-row">
+        <a routerLink="/projects" class="btn btn--dark">View projects</a>
+        <a routerLink="/contact" class="link-underline">Contact us</a>
+      </div>
+    </div>
+    <button type="button" class="cue" [class.is-away]="!atStart()" (click)="goTo('living')">Scroll to walk through</button>
+
+    <div class="spots">
+      @for (s of spots; track s.id) {
+        <button
+          type="button"
+          class="spot"
+          [attr.data-spot]="s.id"
+          [class.is-open]="openSpot()?.id === s.id"
+          [attr.aria-expanded]="openSpot()?.id === s.id"
+          [attr.aria-label]="s.title"
+          (click)="toggleSpot(s)"
+        ><span></span></button>
+      }
+    </div>
+
+    <p class="sr-only" aria-live="polite">{{ openSpot() ? openSpot()!.title + '. ' + openSpot()!.text : '' }}</p>
+
+    <div class="block" [class.is-away]="!room()">
+      <div class="block__rooms">
+        @for (r of rooms; track r.id) {
+          <article class="room" [class.is-on]="room() === r.id" [attr.inert]="pinned() && room() !== r.id ? '' : null">
+            <img class="room__still" [src]="'images/renders/' + r.still + '.webp'" [alt]="r.alt" loading="lazy" width="1600" height="1000" />
+            <h2 class="room__title">{{ r.title }}</h2>
+            @if (openSpot(); as s) {
+              @if (s.chapter === r.id) {
+                <p class="room__text"><strong>{{ s.title }}.</strong> {{ s.text }}</p>
+              }
+            }
+            @if (openSpot()?.chapter !== r.id) {
+              <p class="room__text">{{ r.text }}</p>
+            }
+            @if (r.finishes; as f) {
+              <div class="finish" role="group" [attr.aria-label]="f.label">
+                <span class="finish__label">{{ f.label }}: {{ chosen()[r.id] ?? f.options[0].label }}</span>
+                <span class="finish__row">
+                  @for (o of f.options; track o.label; let first = $first) {
+                    <button
+                      type="button"
+                      class="finish__btn"
+                      [style.--swatch]="o.colour"
+                      [attr.aria-label]="o.label"
+                      [attr.aria-pressed]="(chosen()[r.id] ?? f.options[0].label) === o.label"
+                      (click)="choose(r, o)"
+                    ></button>
+                  }
+                </span>
+              </div>
+            }
+            <a class="link-underline room__link" [routerLink]="['/projects', r.slug]">See how it is planned</a>
+          </article>
+        }
+      </div>
+      <nav class="block__nav" aria-label="Rooms in the walk">
+        @for (r of rooms; track r.id) {
+          <button type="button" [class.is-on]="room() === r.id" [attr.aria-current]="room() === r.id ? 'step' : null" (click)="goTo(r.id)">{{ r.nav }}</button>
+        }
+        <button type="button" (click)="goTo('plan')">Plan</button>
+      </nav>
+    </div>
+
+    <div class="plan" [class.is-away]="!atPlan()" [attr.inert]="pinned() && !atPlan() ? '' : null">
+      <img class="room__still" src="images/renders/plan.webp" alt="The whole home seen from above with the roof removed" loading="lazy" width="1920" height="1200" />
+      <h2 class="h2">One home, one team, from drawing to handover</h2>
+      <p class="lead">
+        Planning, furniture, civil and electrical work are coordinated by the same people. This home is our own 3D design concept,
+        not a completed project.
+      </p>
+      <div class="btn-row">
+        <a routerLink="/contact" class="btn btn--dark">Plan your space</a>
+        <button type="button" class="link-underline plan__again" (click)="goTo('living')">Walk through again</button>
+      </div>
+    </div>
+  </div>
+</section>

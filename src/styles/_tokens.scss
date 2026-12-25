@@ -1,43 +1,45 @@
-// SBS PROJECTS design tokens — matches the approved design prototype.
-// Change a value here and it updates across the whole site.
+// SBS PROJECTS design tokens. Change a value here and it updates across the whole site.
 
 :root {
-  // Colour palette
+  // Colour
   --c-ivory: #f7f3ec; // page ground
-  --c-beige: #ede5d8; // alternate section bands
-  --c-sand: #d5c9b6; // rules, borders, chips
-  --c-sand-soft: #e3d9c9; // light dividers
-  --c-gold: #c9a96e; // gold on dark, primary CTA on photos
-  --c-gold-line: #b89a63; // decorative gold lines
-  --c-gold-numeral: #9a7b44; // large numerals on light backgrounds (3:1 contrast)
-  --c-gold-deep: #7e6334; // gold text on light backgrounds (AA contrast)
+  --c-beige: #ede5d8; // alternate bands
+  --c-sand: #cfc3b0; // rules between rows, field borders
+  --c-sand-soft: #e0d6c6; // lighter rules
   --c-charcoal: #1e1d1b; // type, dark bands
-  --c-charcoal-2: #3a3733; // dividers on dark
+  --c-charcoal-2: #3d3a35; // rules on dark
+  --c-teak: #5a3e2b; // deep timber: links, hover, accents on light
+  --c-kota: #5f6b62; // green-grey Kota stone, used rarely
+  --c-gold: #c9a96e; // on dark only, or as a hairline / focus / active mark
+  --c-gold-line: #b08f55;
   --c-white: #ffffff;
-  --c-text: #4d4a45; // body copy
-  --c-muted: #6b665e; // secondary copy
-  --c-on-dark: #cfc8bc; // body copy on charcoal
+  --c-text: #45413b; // body copy
+  --c-muted: #665f55; // secondary copy
+  --c-on-dark: #d6cfc3;
   --c-on-dark-muted: #b5ada0;
-  --c-success-bg: #eef3ec;
-  --c-success: #2e4a2c;
-  --c-error: #a1361f;
+  --c-error: #97301b;
   --c-whatsapp: #2f6b4f;
-  --c-notice-bg: #f1e6cf;
-  --c-notice: #6a532a;
 
-  // Typography
-  --f-display: 'Cormorant Garamond', 'Times New Roman', serif;
-  --f-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  // Type. Ysabeau is a sans cut on Garamond proportions; the Office version is drawn for text.
+  --f-display: 'Ysabeau', 'Gill Sans', 'Optima', sans-serif;
+  --f-body: 'Ysabeau Office', 'Ysabeau', 'Gill Sans', 'Optima', sans-serif;
+  --f-logo: 'Cormorant Garamond', 'Times New Roman', serif;
 
   // Layout
-  --container: 1320px;
-  --gutter: clamp(20px, 4vw, 40px);
-  --section-y: clamp(80px, 9vw, 130px);
-  --section-y-sm: clamp(64px, 7vw, 110px);
+  --container: 1440px;
+  --gutter: clamp(20px, 4.4vw, 64px);
+  --section-y: clamp(88px, 11vw, 176px);
+  --section-y-sm: clamp(64px, 7vw, 112px);
   --header-h: 80px;
+  // Distance from the window edge to the container's text edge, for plates that bleed to one side
+  --bleed: calc(max(0px, (100vw - var(--container)) / 2) + var(--gutter));
 
   // Motion
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --shadow-lift: 0 28px 50px -28px rgba(30, 29, 27, 0.4);
+  --ease: cubic-bezier(0.22, 0.7, 0.16, 1);
 }
 
+@media (max-width: 640px) {
+  :root {
+    --header-h: 68px;
+  }
+}

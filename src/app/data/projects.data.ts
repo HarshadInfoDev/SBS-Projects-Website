@@ -34,10 +34,3 @@ export const PROJECT_FILTERS: FilterOption<ProjectCategory>[] = [
   { id: 'kitchen', label: 'Kitchen' },
   { id: 'bedroom', label: 'Bedroom' },
 ];
-
-export const PROJECT_CATEGORY_LABEL: Record<ProjectCategory, string> = {
-  residential: 'Residential',
-  commercial: 'Commercial',
-  kitchen: 'Kitchen',
-  bedroom: 'Bedroom',
-};

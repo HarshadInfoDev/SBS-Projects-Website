@@ -1,29 +1,26 @@
-<app-page-hero title="Gallery" crumb="Gallery" [image]="media.bannerGallery" />
+<app-page-hero
+  title="Ideas for every room"
+  crumb="Gallery"
+  [image]="media.bannerGallery"
+  [intro]="isStock ? 'Rooms we have designed in 3D, with illustrative photos beside them. None of these are photographs of our completed projects.' : 'Details from our spaces.'"
+/>
 
 <section class="container section" aria-labelledby="gallery-title">
-  <div class="section-head">
-    <div class="section-head__text">
-      <span class="eyebrow">Inspiration</span>
-      <h2 class="h2" id="gallery-title">{{ isStock ? 'Ideas for every room.' : 'Details from our spaces.' }}</h2>
-      @if (isStock) {
-        <p class="lead">Illustrative photos for inspiration, not projects by SBS PROJECTS.</p>
-      }
-    </div>
-    <app-filter-bar [options]="filters" label="Filter gallery" [(value)]="active" />
-  </div>
+  <h2 class="sr-only" id="gallery-title">Gallery images</h2>
+  <app-filter-bar class="filter" [options]="filters" label="Filter gallery" [(value)]="active" />
 
   <ul class="masonry" aria-live="polite">
     @for (g of visible(); track g.id; let i = $index) {
-      <li class="tile" [class.tile--tall]="g.size === 3">
-        <button type="button" class="tile__btn zoom" (click)="lightboxIndex.set(i)" [attr.aria-label]="'Open photo: ' + g.title">
-          <app-picture [image]="g.image" sizes="(max-width: 640px) 100vw, (max-width: 1060px) 50vw, 25vw" />
+      <li>
+        <button type="button" class="tile" (click)="lightboxIndex.set(i)" [attr.aria-label]="'Open image: ' + g.title">
+          <span class="tile__media" [class.tile__media--tall]="g.size === 3">
+            <app-picture [image]="g.image" sizes="(max-width: 640px) 100vw, (max-width: 1060px) 50vw, 33vw" />
+          </span>
           <span class="tile__label">{{ g.title }}</span>
-          <span class="tile__zoom" aria-hidden="true"><app-icon name="arrow-right" [size]="16" /></span>
         </button>
       </li>
     }
   </ul>
-  <p class="note">Tap any photo to open it full screen · use ← → keys or swipe to browse.</p>
 </section>
 
 <app-lightbox [items]="visible()" [(index)]="lightboxIndex" />

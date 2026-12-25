@@ -5,10 +5,12 @@ export const routes: Routes = [
   { path: 'about', loadComponent: () => import('./pages/about/about').then((m) => m.AboutPage) },
   { path: 'services', loadComponent: () => import('./pages/services/services').then((m) => m.ServicesPage) },
   { path: 'projects', loadComponent: () => import('./pages/projects/projects').then((m) => m.ProjectsPage) },
-  { path: 'packages', loadComponent: () => import('./pages/packages/packages').then((m) => m.PackagesPage) },
+  { path: 'projects/:slug', loadComponent: () => import('./pages/project/project').then((m) => m.ProjectPage) },
   { path: 'gallery', loadComponent: () => import('./pages/gallery/gallery').then((m) => m.GalleryPage) },
   { path: 'contact', loadComponent: () => import('./pages/contact/contact').then((m) => m.ContactPage) },
   { path: 'ideas', loadComponent: () => import('./pages/ideas/ideas').then((m) => m.IdeasPage) },
   { path: 'ideas/:slug', loadComponent: () => import('./pages/article/article').then((m) => m.ArticlePage) },
+  // This page was removed; old bookmarks and search results land on the enquiry page instead.
+  { path: 'packages', redirectTo: 'contact', pathMatch: 'full' },
   { path: '**', loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundPage) },
 ];

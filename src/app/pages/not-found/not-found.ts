@@ -8,31 +8,29 @@ import { SeoService } from '../../core/seo.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="container nf">
-      <span class="numeral nf__code">404</span>
-      <h1 class="h2">This page has moved — or never existed.</h1>
-      <p class="lead">Let's get you back to beautiful spaces.</p>
+      <h1 class="h1">There is no room at this address</h1>
+      <p class="lead">The page has moved or never existed. Start again from the homepage, or go straight to what you need.</p>
       <div class="btn-row">
-        <a routerLink="/" class="btn btn--dark">Go to homepage</a>
-        <a routerLink="/services" class="btn btn--outline">View services</a>
+        <a routerLink="/" class="btn btn--dark">Go to the homepage</a>
+        <a routerLink="/services" class="link-underline">Services</a>
+        <a routerLink="/projects" class="link-underline">Projects</a>
+        <a routerLink="/contact" class="link-underline">Contact</a>
       </div>
     </section>
   `,
   styles: `
     .nf {
-      min-height: 60vh;
-      padding-block: var(--section-y);
+      min-height: 86vh;
+      padding-top: calc(var(--header-h) + 64px);
+      padding-bottom: 96px;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      text-align: center;
-      gap: 22px;
+      gap: 32px;
     }
-    .nf__code {
-      font-size: clamp(90px, 14vw, 180px);
-    }
-    .btn-row {
-      justify-content: center;
+    .h1 {
+      max-width: 9em;
     }
   `,
 })

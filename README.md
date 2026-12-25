@@ -15,12 +15,14 @@ All business content lives in `src/app/data/`. Edit a file, push to `main`, and 
 | --- | --- |
 | Phone numbers, WhatsApp, email, addresses, working hours, **social media links**, domain | `site.config.ts` |
 | **All photos and videos** (hero, services, projects, gallery, banners, YouTube link) | `media.config.ts` |
+| Homepage walk: room text, points of interest, finish swatches | `walkthrough.data.ts` |
 | Services | `services.data.ts` |
 | Projects / portfolio (name, type, year, area, featured) | `projects.data.ts` |
-| Packages, prices, comparison table, FAQs | `packages.data.ts` |
+| Design concepts (3D rooms on the Projects page) | `concepts.data.ts` |
+| Questions and answers (Services page) | `faqs.data.ts` |
 | Budget-planner rates (sample values today) | `estimator.config.ts` |
 | Gallery items and categories | `gallery.data.ts` |
-| Hero slides, testimonials, About text, process steps | `content.data.ts` |
+| Testimonials, About text, process steps | `content.data.ts` |
 
 ### Replacing a photo
 1. Copy your photo into `public/images/` (e.g. `public/images/projects/villa-living.jpg`). JPG/WebP, about 2000px wide, under 500 KB is ideal.
@@ -34,13 +36,12 @@ In `media.config.ts` → `VIDEOS.showreel.youtube`, paste the full YouTube link.
 ### Before launch — samples stay hidden until they are real
 `showSampleContent: false` in `site.config.ts` hides everything that is still a sample. Each part appears by itself once its real content is in place, so the switch can stay `false`:
 
-- Package prices and inclusions → `packages.data.ts`, then set `PACKAGES_ARE_SAMPLE = false`
 - Budget-planner rates → `estimator.config.ts`, then set `ratesAreSample: false` (until then the planner says its figures are examples; `enabled: false` hides it)
 - Testimonials → `content.data.ts`, set `isSample: false`
-- Project names / years / areas → `projects.data.ts` (a project shows when no `[brackets]` are left in it)
+- Project names / years / areas → `projects.data.ts` (a project shows when no `[brackets]` are left in it, above the design concepts, with its own page at `/projects/<id>/`; add that URL to `public/sitemap.xml`)
 - Social media URLs (icons show for full profile addresses only), working hours, `stats` → `site.config.ts`
 - Founder story; mission and vision (then set `missionVisionAreDrafts: false`) → `content.data.ts`
-- All stock photos → `media.config.ts`. Stock photos carry an "Illustrative photo" label; your own photos do not.
+- Images → `media.config.ts`. Our own 3D renders carry a "3D visualisation" label and stock photos an "Illustrative photo" label; your own photos carry none.
 
 To preview the samples on your own computer, set `showSampleContent: true`. Do not push that change.
 
@@ -56,10 +57,35 @@ Until a key is added, the form validates the details and opens WhatsApp (to +91 
 - **Guides:** add articles in `src/app/data/articles.data.ts` and add each new URL to `public/sitemap.xml`.
 - **Photos for SEO:** name real photo files descriptively, e.g. `3bhk-living-room-chandlodiya-ahmedabad.jpg`, and write an honest `alt` describing the photo.
 
+## The 3D home
+The homepage opens as a walk through a 3D home: living room, kitchen, bedroom, study, then the roof lifts off to show the plan.
+
+- **Model:** built entirely in code by `tools/scene/home.py` (Blender's Python module). Every model and texture is original, so there is nothing to license or credit.
+- **Light:** path-traced in Blender Cycles and baked, so phones only have to draw the result. Reflections are captured in the browser, one probe per room.
+- **Website files:** `public/scene/` (model, baked light, textures) and `public/images/renders/` (still images from the same model).
+- **Code:** `src/app/scene/` draws it with Three.js; `src/app/scene/path.ts` is the camera route; `shared/components/walkthrough/` is the text, points of interest and fallbacks.
+- **Loading:** the first frame is a normal image. Three.js and the model load after the page and fade in over it.
+- **Fallbacks:** no WebGL, data saver or an error shows the same walk with still images. Reduced motion or no JavaScript shows the rooms as an ordinary page. Add `?3d=off` or `?3d=on` to the address to test.
+
+The `plan` and `living-drawing` images were captured from the live 3D scene rather than path-traced.
+
+To change the model and rebuild (about 1.5 hours on two CPU cores):
+```bash
+pip install bpy pyoidn pygltflib opencv-python-headless scipy
+python tools/scene/textures.py /tmp/tex
+python tools/scene/bake.py /tmp/tex /tmp/bake 32 2048
+python tools/scene/pack.py /tmp/tex /tmp/bake public/scene
+npx @gltf-transform/cli meshopt /tmp/bake/home-smooth.glb public/scene/home.glb --quantize-texcoord 14
+python tools/scene/render.py /tmp/tex /tmp/stills 22 83
+python tools/scene/web_images.py /tmp/stills public/images/renders
+```
+
 ## Features
-- 7 pages: Home, About, Services, Projects, Packages, Gallery, Contact (+ 404)
-- Hero slider with Ken Burns motion, design→reality comparison slider, interactive budget planner, video showcase
-- Project & gallery filters, full-screen photo viewer (keyboard + swipe), FAQ accordion, package comparison table
+- Pages: Home, About, Services, Projects (with a page per room), Gallery, Contact, Ideas and guides (+ 404). The old `/packages/` address redirects to Contact.
+- Scroll-driven 3D walk with points of interest and finishes to try on
+- Large-plate portfolio whose images grow into the project page (browser view transitions)
+- Gallery filters, full-screen viewer (keyboard and swipe), FAQ accordion, drawing-to-room comparison slider
+- Budget planner on the Contact page (`/contact/#planner`)
 - Validated enquiry form, click-to-call, WhatsApp everywhere, mobile quick-contact bar, on-demand Google Maps
 - SEO: prerendered HTML, per-page titles/descriptions, Open Graph, canonical URLs, LocalBusiness JSON-LD, sitemap, robots.txt
 - Accessibility: semantic landmarks, skip link, labelled controls, focus styles, reduced-motion support
@@ -75,11 +101,13 @@ npm run build        # production build → dist/sbs-projects-website/browser
 ```
 src/app/
   core/        SEO service, image loader
+  scene/       3D home: renderer, camera route, materials
   data/        ← all editable content and configuration
   shared/      reusable components (header, footer, cards, lightbox, forms, sliders…) and directives
   pages/       one folder per page (lazy-loaded)
 src/styles/    design tokens (colours, fonts, spacing), base styles, utilities
-public/        favicon, robots.txt, sitemap.xml, your images
+public/        favicon, robots.txt, sitemap.xml, scene/ (3D files), your images
+tools/         scene/ (3D model and baking), qa/ (site check)
 ```
 
 ## Deployment
@@ -87,3 +115,9 @@ Every push to `main` builds and deploys to GitHub Pages via `.github/workflows/d
 
 To move to Netlify or Vercel later: build command `npx ng build`, publish directory `dist/sbs-projects-website/browser`.
 When you get a custom domain, update `SITE.url` in `site.config.ts`, `public/robots.txt` and `public/sitemap.xml`.
+
+## Checks
+```bash
+npx ng build --base-href /SBS-Projects-Website/
+python tools/qa/site_check.py <base-url>   # needs Playwright; CHROME_PATH=/path/to/chrome uses an installed Chrome
+```

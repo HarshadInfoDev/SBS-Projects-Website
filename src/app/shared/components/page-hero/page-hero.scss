@@ -1,0 +1,105 @@
+.hero {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+  padding-top: calc(var(--header-h) + clamp(28px, 4.5vw, 72px));
+  padding-bottom: clamp(36px, 4.5vw, 72px);
+}
+
+.hero__crumb {
+  grid-column: 1 / -1;
+  margin-bottom: clamp(20px, 2.4vw, 36px);
+  font-size: 16px;
+  color: var(--c-muted);
+
+  a {
+    display: inline-block;
+    padding-block: 6px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--c-charcoal);
+      text-decoration: underline;
+    }
+  }
+}
+
+.hero__title {
+  grid-column: 1 / span 8;
+}
+
+.hero__title:last-child {
+  grid-column: 1 / span 11;
+}
+
+.hero__title--compact {
+  font-size: clamp(36px, 5vw, 76px);
+  line-height: 1.03;
+}
+
+.hero__intro {
+  grid-column: 9 / -1;
+  align-self: end;
+}
+
+@media (max-width: 900px) {
+  .hero__title,
+  .hero__title:last-child,
+  .hero__intro {
+    grid-column: 1 / -1;
+  }
+
+  .hero__intro {
+    margin-top: 24px;
+  }
+}
+
+.plate {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  max-height: 84vh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--c-beige);
+
+  @media (max-width: 700px) {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.plate__move {
+  position: absolute;
+  inset: 0;
+}
+
+// The camera drifts slightly as the plate scrolls past
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .plate__move {
+      inset: -7% 0;
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(-5%);
+  }
+  to {
+    transform: translateY(5%);
+  }
+}
+
+.plate__note {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 5px 12px;
+  background: var(--c-ivory);
+  color: var(--c-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}

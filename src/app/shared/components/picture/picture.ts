@@ -3,7 +3,7 @@ import {
   Component,
   computed,
   input,
-  signal,
+  linkedSignal,
 } from '@angular/core';
 import { imageSrcset, imageUrl, isStockPhoto } from '../../../core/image-loader';
 import { ImageRef } from '../../../data/models';
@@ -11,7 +11,7 @@ import { ImageRef } from '../../../data/models';
 /**
  * A photo that fills its positioned parent.
  * - With `image.src`: an optimised, responsive, lazy-loaded image.
- * - A stock photo always carries a visible "Illustrative photo" label; your own photos do not.
+ * - A stock photo carries an "Illustrative photo" label and our own renders "3D visualisation"; your photos carry none.
  * - Without `src`, or if the photo fails to load: a clearly labelled placeholder in brand tones.
  */
 @Component({
@@ -27,18 +27,18 @@ import { ImageRef } from '../../../data/models';
         [attr.loading]="priority() ? 'eager' : 'lazy'"
         [attr.fetchpriority]="priority() ? 'high' : null"
         decoding="async"
-        [style.background]="image().tone ?? '#d5c9b6'"
+        [style.background]="image().tone ?? '#ddd2c1'"
         (error)="failed.set(true)"
       />
-      @if (stock()) {
-        <span class="stock" [attr.data-at]="labelCorner() ? 'top-right' : stockLabelAt()" aria-hidden="true">Illustrative photo</span>
+      @if (caption(); as c) {
+        <span class="note" [attr.data-at]="labelCorner() ? 'top-right' : stockLabelAt()" aria-hidden="true">{{ c }}</span>
       }
     } @else {
       <div
         class="placeholder"
         [class.placeholder--dark]="dark()"
         [class.placeholder--corner]="labelCorner()"
-        [style.background]="image().tone ?? '#d5c9b6'"
+        [style.background]="image().tone ?? '#ddd2c1'"
         role="img"
         [attr.aria-label]="image().alt + ' (photo coming soon)'"
       >
@@ -59,31 +59,29 @@ import { ImageRef } from '../../../data/models';
       height: 100%;
       object-fit: cover;
     }
-    .stock {
+    .note {
       position: absolute;
       z-index: 1;
-      padding: 4px 8px;
-      background: rgba(30, 29, 27, 0.82);
-      color: #f7f3ec;
+      padding: 4px 10px;
+      background: var(--c-ivory);
+      color: var(--c-muted);
       font-family: var(--f-body);
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.3;
-      letter-spacing: 0.3px;
-      text-transform: none;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.4;
       pointer-events: none;
     }
-    .stock[data-at^='top'] {
-      top: 12px;
+    .note[data-at^='top'] {
+      top: 0;
     }
-    .stock[data-at^='bottom'] {
-      bottom: 12px;
+    .note[data-at^='bottom'] {
+      bottom: 0;
     }
-    .stock[data-at$='left'] {
-      left: 12px;
+    .note[data-at$='left'] {
+      left: 0;
     }
-    .stock[data-at$='right'] {
-      right: 12px;
+    .note[data-at$='right'] {
+      right: 0;
     }
     .placeholder {
       position: absolute;
@@ -93,9 +91,7 @@ import { ImageRef } from '../../../data/models';
       justify-content: center;
       padding: 20px;
       color: #4a4238;
-      font-size: 12px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
+      font-size: 16px;
       text-align: center;
     }
     .placeholder--dark {
@@ -118,12 +114,22 @@ export class Picture {
   readonly labelCorner = input(false);
 
   /** Corner for the stock-photo label, away from other text on the photo. */
-  readonly stockLabelAt = input<'top-left' | 'bottom-left' | 'bottom-right'>('top-left');
+  readonly stockLabelAt = input<'top-left' | 'bottom-left' | 'bottom-right'>('bottom-right');
+  /** Turn the label off only where the text beside the image already says what it is. */
+  readonly label = input(true);
 
-  protected readonly failed = signal(false);
+  /** Starts again when the image changes, so one failed photo never hides the next. */
+  protected readonly failed = linkedSignal({ source: this.image, computation: () => false });
   protected readonly showImage = computed(() => !!this.image().src && !this.failed());
   protected readonly stock = computed(() => isStockPhoto(this.image().src));
-  protected readonly alt = computed(() => (this.stock() ? `Illustrative photo: ${this.image().alt}` : this.image().alt));
+  protected readonly caption = computed(() => {
+    if (!this.label()) return null;
+    return this.stock() ? 'Illustrative photo' : this.image().render ? '3D visualisation' : null;
+  });
+  protected readonly alt = computed(() => {
+    const { alt, render } = this.image();
+    return this.stock() ? `Illustrative photo: ${alt}` : render ? `3D visualisation: ${alt}` : alt;
+  });
   protected readonly src = computed(() => imageUrl(this.image().src ?? '', 1600));
-  protected readonly srcset = computed(() => imageSrcset(this.image().src ?? ''));
+  protected readonly srcset = computed(() => imageSrcset(this.image()));
 }

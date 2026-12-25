@@ -1,38 +1,30 @@
-.section-head {
-  margin-bottom: 40px;
-}
-
-.soon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 22px;
-
-  .btn-row {
-    justify-content: center;
-  }
-}
-
-.count {
-  margin-bottom: 24px;
-  font-size: 13px;
-  color: var(--c-muted);
-}
-
-.grid {
+// Staggered plates: wide left, narrower right and lower, then the mirror image.
+.wall {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(56px, 8vw, 136px) clamp(20px, 2vw, 32px);
 }
 
-.grid__item {
-  animation: rise 0.6s var(--ease) both;
-}
+.wall__item {
+  &:nth-child(4n + 1) {
+    grid-column: 1 / span 9;
+  }
 
-.note {
-  margin-top: 40px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--c-muted);
+  &:nth-child(4n + 2) {
+    grid-column: 6 / span 7;
+  }
+
+  &:nth-child(4n + 3) {
+    grid-column: 1 / span 7;
+  }
+
+  &:nth-child(4n + 4) {
+    grid-column: 4 / span 9;
+  }
+
+  @media (max-width: 800px) {
+    &:nth-child(n) {
+      grid-column: 1 / -1;
+    }
+  }
 }
