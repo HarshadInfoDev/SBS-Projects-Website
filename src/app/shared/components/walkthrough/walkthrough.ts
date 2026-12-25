@@ -69,7 +69,7 @@ export class Walkthrough implements OnDestroy {
   private shown = 0;
   private inView = true;
   private ratio = 1;
-  private readonly quality = { frames: 0, time: 0, steps: 0, basePace: 0, baseRatio: 1, settled: false };
+  private readonly quality = { warmup: 20, times: [] as number[], steps: 0, basePace: 0, baseRatio: 1, settled: false };
   private readonly cleanup: (() => void)[] = [];
 
   constructor() {
@@ -226,11 +226,11 @@ export class Walkthrough implements OnDestroy {
   private adaptQuality(dt: number): void {
     if (dt > 0.25 || this.quality.settled) return;
     const q = this.quality;
-    q.frames++;
-    q.time += dt;
-    if (q.frames < 40) return;
-    const pace = q.time / q.frames;
-    q.frames = q.time = 0;
+    if (q.warmup-- > 0) return; // the first frames also prepare the graphics card and say nothing about speed
+    q.times.push(dt);
+    if (q.times.length < 41) return;
+    const pace = q.times.sort((a, b) => a - b)[20]; // the middle value: one stutter must not decide
+    q.times = [];
     if (q.steps && pace < q.basePace * 0.88) q.steps = 0; // that helped: keep it
     if (pace < 0.024) return;
     if (!q.steps) {

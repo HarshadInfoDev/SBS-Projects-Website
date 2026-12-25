@@ -5,7 +5,7 @@ Usage: python tools/qa/site_check.py <base-url>
   QA_OUT=folder                     where screenshots go
 """
 
-import sys, os, io
+import sys, os, io, time
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4300'
@@ -41,7 +41,9 @@ with sync_playwright() as p:
     if ENGINE == 'chromium':
         b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None)
     else:
-        b = getattr(p, ENGINE).launch()
+        # Playwright's Firefox blocks software WebGL by default; visitors' Firefox does not need this setting
+        prefs = {'firefox_user_prefs': {'webgl.force-enabled': True, 'webgl.disabled': False}} if ENGINE == 'firefox' else {}
+        b = getattr(p, ENGINE).launch(**prefs)
     note(f'engine: {ENGINE} {b.version}')
     samples = False  # True when SITE.showSampleContent is on
     texts = {}
@@ -296,8 +298,16 @@ with sync_playwright() as p:
     page.keyboard.press('Escape'); page.wait_for_timeout(200)
     ok('mobile menu closes on Esc and returns focus', page.locator('#mobile-menu').count() == 0 and page.evaluate("document.activeElement.className") == 'header__toggle')
     page.get_by_label('Open menu').click(); page.wait_for_timeout(300)
-    page.locator('#mobile-menu a', has_text='Services').click(); page.wait_for_timeout(700)
-    ok('mobile menu navigates + closes', page.url.rstrip('/').endswith('/services') and page.locator('#mobile-menu').count() == 0 and page.evaluate("document.body.style.overflow") == '')
+    clicked = time.time()
+    page.locator('#mobile-menu a', has_text='Services').click()
+    try:  # test machines draw the homepage's 3D view in software, which can hold a page change up for a few seconds
+        page.wait_for_function("location.pathname.replace(/\\/$/, '').endsWith('/services') && !document.querySelector('#mobile-menu') && document.body.style.overflow === ''", timeout=20000)
+        arrived = True
+    except Exception:
+        arrived = False
+    ok('mobile menu navigates + closes', arrived, f"url={page.url} menu={page.locator('#mobile-menu').count()} overflow={page.evaluate('document.body.style.overflow')!r}")
+    note(f'mobile menu to Services took {time.time() - clicked:.1f} s')
+    ok('mobile menu opens the right page', 'Four services' in page.locator('h1').inner_text(), page.locator('h1').inner_text())
     ok('mobile quick-contact bar visible', page.locator('.mobile-bar').is_visible())
     ok('desktop WhatsApp float hidden on mobile', not page.locator('.wa-float').is_visible())
     ctx.close()
