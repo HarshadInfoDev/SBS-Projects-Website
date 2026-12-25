@@ -1,0 +1,161 @@
+.intent {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 24px;
+}
+
+.intent__text {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.intent__lead {
+  max-width: 32em;
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: clamp(26px, 2.9vw, 44px);
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+}
+
+.facts {
+  max-width: 640px;
+
+  dt {
+    font-weight: 600;
+  }
+}
+
+// Detail plate bleeding left, planning notes beside it, second plate stepping down on the right
+.study {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  column-gap: clamp(32px, 5vw, 96px);
+  align-items: start;
+}
+
+.study__a,
+.study__b {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+
+.study__text {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-right: var(--bleed);
+}
+
+.study:not(.study--pair) .study__text {
+  align-self: center;
+}
+
+.study__b {
+  grid-column: 2;
+}
+
+.study--pair {
+  grid-template-rows: auto auto;
+
+  .study__a {
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: var(--header-h);
+  }
+
+  .study__b {
+    margin-top: clamp(56px, 6vw, 96px);
+    margin-right: var(--bleed);
+  }
+}
+
+.points {
+  > div {
+    padding-block: 18px;
+    border-bottom: 1px solid var(--c-sand);
+  }
+
+  > div:first-child {
+    padding-top: 0;
+  }
+
+  dt {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  dd {
+    max-width: 56ch;
+    color: var(--c-text);
+  }
+}
+
+.materials-title {
+  margin-bottom: clamp(36px, 4vw, 64px);
+}
+
+.materials {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 40px clamp(12px, 1.4vw, 24px);
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: var(--c-beige);
+  }
+
+  h3 {
+    margin-top: 16px;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+}
+
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .intent,
+  .next,
+  .study,
+  .study--pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .study__text {
+    padding: 48px var(--gutter) 0;
+  }
+
+  .study--pair .study__a {
+    position: relative;
+    top: 0;
+    grid-row: auto;
+  }
+
+  .study .study__b {
+    grid-column: 1;
+    margin: 56px 0 0 var(--gutter);
+  }
+
+  .materials {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .materials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

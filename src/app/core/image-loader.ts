@@ -1,3 +1,5 @@
+import { ImageRef } from '../data/models';
+
 /** Responsive widths offered to the browser (smallest 384px — never tiny thumbnails). */
 export const IMAGE_WIDTHS = [384, 640, 828, 1080, 1280, 1600, 1920, 2400];
 
@@ -14,8 +16,13 @@ export function imageUrl(src: string, width: number): string {
   return src.startsWith('/') ? src.slice(1) : src;
 }
 
-/** srcset for responsive photos; local files are served at their own size. */
-export function imageSrcset(src: string): string | null {
+/** srcset for responsive photos; other local files are served at their own size. */
+export function imageSrcset(image: ImageRef): string | null {
+  const src = image.src ?? '';
+  if (image.render && image.width) {
+    const full = imageUrl(src, image.width);
+    return `${full.replace(/\.webp$/, '-half.webp')} ${image.width / 2}w, ${full} ${image.width}w`;
+  }
   if (!isStockPhoto(src)) return null;
   return IMAGE_WIDTHS.map((w) => `${imageUrl(src, w)} ${w}w`).join(', ');
 }

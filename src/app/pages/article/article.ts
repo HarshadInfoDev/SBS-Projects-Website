@@ -3,7 +3,6 @@ import { Router, RouterLink } from '@angular/router';
 import { BUSINESS_ID, SeoService, absoluteUrl, imageUrl } from '../../core/seo.service';
 import { ARTICLES, Article, articleBySlug } from '../../data/articles.data';
 import { whatsappLink } from '../../data/site.config';
-import { PROJECTS_ARE_SAMPLE, VISIBLE_PROJECTS } from '../../data/visible-content';
 import { CtaBand } from '../../shared/components/cta-band/cta-band';
 import { PageHero } from '../../shared/components/page-hero/page-hero';
 import { ShareLinks } from '../../shared/components/share-links/share-links';
@@ -29,12 +28,7 @@ export class ArticlePage implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly article = computed<Article | undefined>(() => articleBySlug(this.slug()));
-  /** Links to the Projects page wait until there are real projects to see. */
-  protected readonly related = computed(() =>
-    (this.article()?.related ?? []).filter(
-      (r) => r.path !== '/projects/' || (VISIBLE_PROJECTS.length > 0 && !PROJECTS_ARE_SAMPLE),
-    ),
-  );
+  protected readonly related = computed(() => this.article()?.related ?? []);
   protected readonly url = computed(() => absoluteUrl(`/ideas/${this.slug()}/`));
   protected readonly date = computed(() => formatDate(this.article()?.updated ?? '2026-01-01'));
   protected readonly others = computed(() => ARTICLES.filter((a) => a.slug !== this.slug()).slice(0, 3));
@@ -55,7 +49,7 @@ export class ArticlePage implements OnInit {
       type: 'article',
       image: a.image.src,
       breadcrumbs: [
-        { name: 'Ideas & Guides', path: '/ideas/' },
+        { name: 'Ideas and guides', path: '/ideas/' },
         { name: a.title, path: `/ideas/${a.slug}/` },
       ],
       schema: [

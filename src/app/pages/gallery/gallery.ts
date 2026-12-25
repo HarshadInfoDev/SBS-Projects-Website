@@ -4,14 +4,13 @@ import { SeoService } from '../../core/seo.service';
 import { GALLERY, GALLERY_FILTERS } from '../../data/gallery.data';
 import { MEDIA } from '../../data/media.config';
 import { FilterBar } from '../../shared/components/filter-bar/filter-bar';
-import { Icon } from '../../shared/components/icon/icon';
 import { Lightbox } from '../../shared/components/lightbox/lightbox';
 import { PageHero } from '../../shared/components/page-hero/page-hero';
 import { Picture } from '../../shared/components/picture/picture';
 
 @Component({
   selector: 'app-gallery',
-  imports: [PageHero, FilterBar, Picture, Lightbox, Icon],
+  imports: [PageHero, FilterBar, Picture, Lightbox],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './gallery.html',
   styleUrl: './gallery.scss',

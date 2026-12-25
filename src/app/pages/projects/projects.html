@@ -1,42 +1,47 @@
-<app-page-hero title="Our Projects" crumb="Projects" [image]="media.bannerProjects" />
-
-@if (total === 0) {
-  <section class="container section soon" aria-labelledby="portfolio-title">
-    <span class="eyebrow">Portfolio</span>
-    <h2 class="h2" id="portfolio-title">Our projects will appear here soon.</h2>
-    <p class="lead">Until then, see our services or contact us to talk about your space.</p>
-    <div class="btn-row">
-      <a routerLink="/services" class="btn btn--dark">View our services</a>
-      <a routerLink="/gallery" class="btn btn--outline">Browse ideas</a>
+@if (projects.length) {
+  <app-page-hero title="Homes and workplaces we have finished" crumb="Projects" [image]="projects[0].image" />
+  <section class="container section" aria-labelledby="portfolio-title">
+    <div class="section-head">
+      <h2 class="h2" id="portfolio-title">{{ areSample ? 'Sample projects, for preview only' : 'Completed projects' }}</h2>
+      <app-filter-bar [options]="filters" label="Filter projects" [(value)]="active" />
+    </div>
+    <p class="sr-only" aria-live="polite">Showing {{ visible().length }} of {{ projects.length }} projects</p>
+    <div class="wall">
+      @for (p of visible(); track p.slug) {
+        <app-project-card class="wall__item" [item]="p" />
+      } @empty {
+        <p class="lead">Nothing in this category yet.</p>
+      }
     </div>
   </section>
 } @else {
-  <section class="container section" aria-labelledby="portfolio-title">
-    <div class="section-head">
-      <div class="section-head__text">
-        <span class="eyebrow">Portfolio</span>
-        <h2 class="h2" id="portfolio-title">{{ areSample ? 'Sample project cards, for preview only.' : 'Selected work across homes and businesses.' }}</h2>
-      </div>
-      <app-filter-bar [options]="filters" label="Filter projects" [(value)]="active" />
-    </div>
-
-    <p class="count" aria-live="polite">Showing {{ visible().length }} of {{ total }} projects</p>
-
-    <div class="grid">
-      @for (p of visible(); track p.id; let i = $index) {
-        <app-project-card class="grid__item" [project]="p" (open)="lightboxIndex.set(i)" />
-      } @empty {
-        <p class="muted">No projects in this category yet.</p>
-      }
-    </div>
-    @if (areSample) {
-      <p class="note">Sample project cards — real project photos, names and details will replace these.</p>
-    }
-  </section>
-  <app-lightbox [items]="lightboxItems()" [(index)]="lightboxIndex" />
+  <app-page-hero
+    title="Four rooms, designed in 3D"
+    crumb="Projects"
+    [image]="media.bannerProjects"
+    intro="These are design concepts, not finished projects. They show how we plan a room and choose its materials. Photographs of completed projects will be added here."
+  />
 }
 
-<app-cta-band [title]="total === 0 || areSample ? 'Planning a home or office? Let\'s talk.' : 'Like what you see? Let\'s plan yours.'">
+<section class="container section concepts" [class.concepts--first]="!projects.length" aria-labelledby="concepts-title">
+  @if (projects.length) {
+    <div class="section-head">
+      <div class="section-head__text">
+        <h2 class="h2" id="concepts-title">Design concepts</h2>
+        <p class="lead">Rooms we have designed in 3D to show how we plan a space. These are not finished projects.</p>
+      </div>
+    </div>
+  } @else {
+    <h2 class="sr-only" id="concepts-title">Design concepts</h2>
+  }
+  <div class="wall">
+    @for (c of concepts; track c.slug) {
+      <app-project-card class="wall__item" [item]="c" />
+    }
+  </div>
+</section>
+
+<app-cta-band title="Planning a home or an office? Tell us about it.">
   <a routerLink="/contact" class="btn btn--dark">Start your project</a>
-  <a [href]="whatsapp" target="_blank" rel="noopener" class="btn btn--outline">WhatsApp us</a>
+  <a [href]="whatsapp" target="_blank" rel="noopener" class="link-underline">Chat on WhatsApp</a>
 </app-cta-band>

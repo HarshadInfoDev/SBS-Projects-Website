@@ -109,8 +109,8 @@ export const ARTICLES: Article[] = [
     ],
     related: [
       { label: 'Interior design budget: how a quote is built', path: '/ideas/interior-design-budget-guide/' },
-      { label: 'Interior quotes and budget planner', path: '/packages/' },
-      { label: 'See residential projects', path: '/projects/' },
+      { label: 'Budget planner and quotes', path: '/contact/' },
+      { label: 'See our design concepts', path: '/projects/' },
     ],
   },
   {
@@ -180,7 +180,7 @@ export const ARTICLES: Article[] = [
     ],
     related: [
       { label: 'Our furniture and kitchen services', path: '/services/' },
-      { label: 'Kitchen projects', path: '/projects/' },
+      { label: 'See the stone and teak kitchen concept', path: '/projects/stone-and-teak-kitchen/' },
       { label: 'Get a kitchen quote', path: '/contact/' },
     ],
   },
@@ -189,8 +189,8 @@ export const ARTICLES: Article[] = [
     title: 'Interior design budget in Ahmedabad: how a quote is built, line by line',
     seoTitle: 'Interior Design Cost in Ahmedabad: How Quotes Are Built',
     description:
-      'What drives interior design cost for a flat or office in Ahmedabad, how per-sq-ft packages compare with itemised quotes, and how to plan your budget wisely.',
-    category: 'Budget & packages',
+      'What drives interior design cost for a flat or office in Ahmedabad, how per-sq-ft rates compare with itemised quotes, and how to plan your budget wisely.',
+    category: 'Budget',
     published: '2026-12-11',
     updated: '2026-12-11',
     readMinutes: 5,
@@ -210,9 +210,9 @@ export const ARTICLES: Article[] = [
         ],
       },
       {
-        heading: 'Per-square-foot packages vs itemised quotes',
+        heading: 'Per-square-foot rates or an itemised quote',
         paragraphs: [
-          'A per-sq-ft package is quick to understand and useful for an early budget. An itemised quote lists every unit, material and service separately, so you can see exactly what you are paying for and adjust it. We use packages as a starting point and always confirm with an itemised quotation after measuring the site.',
+          'A per-sq-ft rate is quick to understand and useful for an early budget. An itemised quote lists every unit, material and service separately, so you can see exactly what you are paying for and adjust it. We always confirm with an itemised quotation after measuring the site.',
           'The budget planner on this website currently shows example figures for illustration only; your quotation is based on your actual site.',
         ],
       },
@@ -238,12 +238,12 @@ export const ARTICLES: Article[] = [
       {
         heading: 'Getting your number',
         paragraphs: [
-          'Try the budget planner on our Packages page to see how size and finish change an example budget, then book a site visit. After measuring, we share an itemised quotation so you can make decisions line by line.',
+          'Try the budget planner on our Contact page to see how size and finish change an example budget, then book a site visit. After measuring, we share an itemised quotation so you can make decisions line by line.',
         ],
       },
     ],
     related: [
-      { label: 'Interior quotes and budget planner', path: '/packages/' },
+      { label: 'Budget planner and quotes', path: '/contact/' },
       { label: '2BHK and 3BHK planning guide', path: '/ideas/2bhk-3bhk-interior-design-ahmedabad/' },
       { label: 'Book a site visit', path: '/contact/' },
     ],
@@ -309,7 +309,7 @@ export const ARTICLES: Article[] = [
     ],
     related: [
       { label: 'Turnkey and commercial services', path: '/services/' },
-      { label: 'Commercial projects', path: '/projects/' },
+      { label: 'See the study and workspace concept', path: '/projects/home-study-workspace/' },
       { label: 'Discuss your office project', path: '/contact/' },
     ],
   },

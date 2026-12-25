@@ -2,9 +2,11 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BUSINESS_ID, SeoService, absoluteUrl } from '../../core/seo.service';
 import { PROCESS_STEPS } from '../../data/content.data';
+import { FAQS } from '../../data/faqs.data';
 import { MEDIA } from '../../data/media.config';
 import { SERVICES } from '../../data/services.data';
 import { SITE, whatsappLink } from '../../data/site.config';
+import { Accordion } from '../../shared/components/accordion/accordion';
 import { CtaBand } from '../../shared/components/cta-band/cta-band';
 import { PageHero } from '../../shared/components/page-hero/page-hero';
 import { Picture } from '../../shared/components/picture/picture';
@@ -19,7 +21,7 @@ const SERVICE_TO_TYPE: Record<string, string> = {
 
 @Component({
   selector: 'app-services',
-  imports: [RouterLink, PageHero, Picture, CtaBand, RevealDirective],
+  imports: [RouterLink, PageHero, Picture, Accordion, CtaBand, RevealDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './services.html',
   styleUrl: './services.scss',
@@ -33,6 +35,7 @@ export class ServicesPage {
     whatsapp: whatsappLink(`Hi SBS Projects, I'm interested in ${s.title}.`),
   }));
   protected readonly steps = PROCESS_STEPS;
+  protected readonly faqs = FAQS;
 
   constructor() {
     inject(SeoService).set({
@@ -57,6 +60,14 @@ export class ServicesPage {
               areaServed: SITE.areasServed.map((name) => ({ '@type': 'City', name })),
               url: absoluteUrl('/services/') + '#' + s.id,
             },
+          })),
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: FAQS.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
           })),
         },
       ],

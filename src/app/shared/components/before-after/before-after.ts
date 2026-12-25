@@ -2,16 +2,16 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
 import { ImageRef } from '../../../data/models';
 import { Picture } from '../picture/picture';
 
-/** Drag (or use arrow keys) to compare two photos — e.g. design stage vs finished space. */
+/** Drag (or use arrow keys) to compare two images, such as a drawing and the finished room. */
 @Component({
   selector: 'app-before-after',
   imports: [Picture],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ba" [style.--pos]="pos() + '%'">
-      <app-picture [image]="before()" stockLabelAt="bottom-left" sizes="(max-width: 1100px) 100vw, 1240px" />
+      <app-picture [image]="before()" stockLabelAt="bottom-left" [label]="labels()" sizes="100vw" />
       <div class="ba__after">
-        <app-picture [image]="after()" stockLabelAt="bottom-right" sizes="(max-width: 1100px) 100vw, 1240px" />
+        <app-picture [image]="after()" stockLabelAt="bottom-right" [label]="labels()" sizes="100vw" />
       </div>
       <span class="ba__tag ba__tag--l">{{ beforeLabel() }}</span>
       <span class="ba__tag ba__tag--r">{{ afterLabel() }}</span>
@@ -31,10 +31,10 @@ import { Picture } from '../picture/picture';
     .ba {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      min-height: 320px;
+      aspect-ratio: 16 / 10;
       overflow: hidden;
       user-select: none;
+      touch-action: pan-y;
       background: var(--c-sand);
     }
     .ba__after {
@@ -44,24 +44,21 @@ import { Picture } from '../picture/picture';
     }
     .ba__tag {
       position: absolute;
-      top: 20px;
+      top: 0;
       z-index: 2;
-      background: rgba(30, 29, 27, 0.78);
-      color: var(--c-ivory);
-      font-size: 11px;
-      letter-spacing: 3px;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 8px 12px;
+      background: var(--c-ivory);
+      color: var(--c-charcoal);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+      padding: 8px 16px;
       pointer-events: none;
     }
     .ba__tag--l {
-      left: 20px;
+      left: 0;
     }
     .ba__tag--r {
-      right: 20px;
-      background: var(--c-gold);
-      color: var(--c-charcoal);
+      right: 0;
     }
     .ba__handle {
       position: absolute;
@@ -77,12 +74,10 @@ import { Picture } from '../picture/picture';
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 54px;
-        height: 54px;
-        border-radius: 50%;
+        width: 56px;
+        height: 44px;
         transform: translate(-50%, -50%);
         background: var(--c-ivory);
-        box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.5);
         &::before,
         &::after {
           content: '';
@@ -125,5 +120,7 @@ export class BeforeAfter {
   readonly after = input.required<ImageRef>();
   readonly beforeLabel = input('Before');
   readonly afterLabel = input('After');
+  /** The "3D visualisation" note on each image; turn off where the page text already says so. */
+  readonly labels = input(true);
   protected readonly pos = signal(50);
 }

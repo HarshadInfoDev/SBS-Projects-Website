@@ -3,80 +3,37 @@ import { RouterLink } from '@angular/router';
 import { ImageRef } from '../../../data/models';
 import { Picture } from '../picture/picture';
 
-/** Banner used at the top of every inner page: photo, breadcrumb and page title (the page's H1). */
+/** Top of every inner page: breadcrumb, page title (the page's H1), then one full-width image. */
 @Component({
   selector: 'app-page-hero',
   imports: [RouterLink, Picture],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="hero" [attr.aria-labelledby]="'page-title'">
-      <app-picture [image]="image()" [priority]="true" [dark]="true" [labelCorner]="true" />
-      <div class="hero__shade" aria-hidden="true"></div>
-      <div class="container hero__content">
+    <section aria-labelledby="page-title">
+      <div class="container hero">
         <nav aria-label="Breadcrumb" class="hero__crumb">
-          <a routerLink="/">Home</a><span class="hero__sep" aria-hidden="true">/</span><span aria-current="page">{{ crumb() }}</span>
+          <a routerLink="/">Home</a><span aria-hidden="true"> / </span>
+          @if (parent(); as p) {
+            <a [routerLink]="p.path">{{ p.label }}</a><span aria-hidden="true"> / </span>
+          }
+          <span aria-current="page">{{ crumb() }}</span>
         </nav>
-        <h1 id="page-title" class="hero__title" [class.hero__title--compact]="compact()">{{ title() }}</h1>
+        <h1 id="page-title" class="h1 hero__title" [class.hero__title--compact]="compact()">{{ title() }}</h1>
         @if (intro()) {
-          <p class="hero__intro">{{ intro() }}</p>
+          <p class="lead hero__intro">{{ intro() }}</p>
+        }
+      </div>
+      <div class="plate" [style.view-transition-name]="transitionName()">
+        <div class="plate__move">
+          <app-picture [image]="image()" [priority]="true" [label]="false" />
+        </div>
+        @if (note()) {
+          <span class="plate__note">{{ note() }}</span>
         }
       </div>
     </section>
   `,
-  styles: `
-    .hero {
-      position: relative;
-      height: clamp(340px, 34vw, 460px);
-      color: var(--c-ivory);
-      overflow: hidden;
-    }
-    .hero__shade {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, rgba(22, 21, 19, 0.62), rgba(22, 21, 19, 0.3));
-    }
-    .hero__content {
-      position: relative;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 18px;
-      animation: rise 1s var(--ease) both;
-    }
-    .hero__crumb {
-      font-size: 12px;
-      letter-spacing: 3px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #e7d3ac;
-      a {
-        padding-block: 8px;
-        color: #e7d3ac;
-        text-decoration: none;
-      }
-    }
-    .hero__sep {
-      margin: 0 10px;
-    }
-    .hero__title {
-      font-family: var(--f-display);
-      font-weight: 500;
-      font-size: clamp(46px, 6vw, 86px);
-      line-height: 1;
-    }
-    .hero__title--compact {
-      font-size: clamp(34px, 4.2vw, 58px);
-      line-height: 1.08;
-      max-width: 900px;
-    }
-    .hero__intro {
-      max-width: 560px;
-      font-size: 16px;
-      line-height: 1.7;
-      color: #ede6da;
-    }
-  `,
+  styleUrl: './page-hero.scss',
 })
 export class PageHero {
   readonly title = input.required<string>();
@@ -85,4 +42,14 @@ export class PageHero {
   readonly intro = input<string>();
   /** Smaller headline for long titles (guides). */
   readonly compact = input(false);
+  /** Page between Home and this one in the breadcrumb. */
+  readonly parent = input<{ label: string; path: string }>();
+  /** Shared with a portfolio plate so the image grows into this page. */
+  readonly transitionName = input<string | null>(null);
+
+  protected note(): string | null {
+    const image = this.image();
+    if (image.render) return '3D visualisation';
+    return image.src?.includes('images.unsplash.com') ? 'Illustrative photo' : null;
+  }
 }

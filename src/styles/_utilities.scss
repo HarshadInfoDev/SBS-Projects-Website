@@ -1,7 +1,7 @@
-// Shared layout and type utilities used across pages (mirrors the prototype).
+// Shared layout and type utilities used across pages.
 
 .container {
-  max-width: var(--container);
+  max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
   padding-inline: var(--gutter);
 }
@@ -23,66 +23,64 @@
   color: var(--c-ivory);
 }
 
-.eyebrow {
-  display: inline-block;
-  font-size: 12px;
-  letter-spacing: 5px;
-  font-weight: 700;
-  color: var(--c-gold-deep);
-  text-transform: uppercase;
-
-  .band-dark & {
-    color: var(--c-gold);
-  }
+// Type
+.h1,
+.h2 {
+  font-family: var(--f-display);
+  font-weight: 300;
+  letter-spacing: -0.02em;
 }
 
 .h1 {
-  font-family: var(--f-display);
-  font-weight: 500;
-  font-size: clamp(46px, 6.6vw, 98px);
-  line-height: 1.02;
-  letter-spacing: -0.5px;
+  font-size: clamp(44px, 7vw, 112px);
+  line-height: 0.98;
 }
 
 .h2 {
-  font-family: var(--f-display);
-  font-weight: 500;
-  font-size: clamp(38px, 4.2vw, 62px);
-  line-height: 1.08;
-
-  em {
-    color: var(--c-gold-deep);
-  }
+  font-size: clamp(34px, 4.6vw, 68px);
+  line-height: 1.04;
 }
 
 .h2--md {
-  font-size: clamp(36px, 3.8vw, 56px);
-  line-height: 1.1;
+  font-size: clamp(32px, 3.6vw, 54px);
+  line-height: 1.08;
 }
 
 .h3 {
   font-family: var(--f-display);
-  font-weight: 600;
-  font-size: 28px;
-  line-height: 1.2;
+  font-weight: 400;
+  font-size: clamp(24px, 2vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 .lead {
-  font-size: 16px;
-  line-height: 1.85;
+  max-width: 62ch;
+  font-size: clamp(18px, 1.4vw, 21px);
+  line-height: 1.6;
   color: var(--c-text);
+
+  .band-dark & {
+    color: var(--c-on-dark);
+  }
 }
 
 .muted {
-  font-size: 14px;
-  line-height: 1.7;
+  max-width: 62ch;
+  font-size: 17px;
+  line-height: 1.55;
   color: var(--c-muted);
+
+  .band-dark & {
+    color: var(--c-on-dark-muted);
+  }
 }
 
 .numeral {
   font-family: var(--f-display);
-  color: var(--c-gold-numeral);
+  font-weight: 300;
   line-height: 1;
+  color: var(--c-teak);
 }
 
 // Buttons
@@ -91,25 +89,25 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 16px 28px;
+  min-height: 54px;
+  padding: 12px 28px;
   border: 1px solid transparent;
+  border-radius: 0;
   font-family: var(--f-body);
-  font-size: 12px;
-  letter-spacing: 2.5px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
   text-decoration: none;
   text-align: center;
   cursor: pointer;
   transition:
-    background 0.35s,
-    color 0.35s,
-    border-color 0.35s,
-    transform 0.35s;
+    background 0.25s,
+    color 0.25s,
+    border-color 0.25s;
 
-  &:hover {
-    transform: translateY(-2px);
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
   }
 }
 
@@ -118,8 +116,8 @@
   color: var(--c-ivory);
 
   &:hover {
-    background: var(--c-gold-deep);
-    color: var(--c-white);
+    background: var(--c-teak);
+    color: var(--c-ivory);
   }
 }
 
@@ -129,8 +127,8 @@
   background: transparent;
 
   &:hover {
-    background: var(--c-charcoal);
-    color: var(--c-ivory);
+    border-color: var(--c-teak);
+    color: var(--c-teak);
   }
 }
 
@@ -144,92 +142,25 @@
   }
 }
 
-.btn--light {
-  border-color: var(--c-ivory);
-  color: var(--c-ivory);
-  background: transparent;
-
-  &:hover {
-    background: var(--c-ivory);
-    color: var(--c-charcoal);
-  }
-}
-
 .link-underline {
   display: inline-block;
-  font-size: 12px;
-  letter-spacing: 2.5px;
-  font-weight: 700;
-  text-transform: uppercase;
+  padding-block: 8px;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--c-charcoal);
-  padding-bottom: 6px;
-  border-bottom: 1px solid currentColor;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: var(--c-gold-line);
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color 0.25s;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
 
   .band-dark & {
     color: var(--c-ivory);
-    border-color: var(--c-gold);
+    text-decoration-color: var(--c-gold);
   }
-}
-
-.chip {
-  display: inline-block;
-  border: 1px solid var(--c-sand);
-  padding: 9px 16px;
-  font-size: 13px;
-}
-
-.notice {
-  display: inline-block;
-  background: var(--c-notice-bg);
-  color: var(--c-notice);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  padding: 8px 14px;
-}
-
-// Hover effects
-.lift {
-  transition:
-    transform 0.5s,
-    box-shadow 0.5s;
-
-  &:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-lift);
-  }
-}
-
-.zoom {
-  overflow: hidden;
-
-  > :first-child {
-    transition: transform 1.4s var(--ease);
-  }
-
-  &:hover > :first-child {
-    transform: scale(1.06);
-  }
-}
-
-// Split layout (image + text) that stacks on tablet/mobile
-.split {
-  display: flex;
-  flex-wrap: wrap;
-  gap: clamp(40px, 6vw, 96px);
-  align-items: center;
-
-  > * {
-    flex: 1 1 420px;
-    min-width: 0;
-  }
-}
-
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
 }
 
 .section-head {
@@ -237,30 +168,49 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 24px;
-  margin-bottom: 56px;
+  gap: 24px 48px;
+  margin-bottom: clamp(40px, 5vw, 80px);
 
   &__text {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    max-width: 680px;
-  }
-
-  &--center {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-
-    .section-head__text {
-      align-items: center;
-      max-width: 780px;
-    }
+    gap: 24px;
+    max-width: 900px;
   }
 }
 
 .btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+// Rows separated by hairlines: a term on the left, its explanation on the right
+.rows {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--c-sand);
+
+  > * {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 8px clamp(24px, 4vw, 64px);
+    padding-block: clamp(20px, 2vw, 30px);
+    border-bottom: 1px solid var(--c-sand);
+  }
+
+  .band-dark & {
+    border-color: var(--c-charcoal-2);
+
+    > * {
+      border-color: var(--c-charcoal-2);
+    }
+  }
+
+  @media (max-width: 640px) {
+    > * {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 }

@@ -9,6 +9,10 @@ export interface ImageRef {
   placeholder: string;
   /** Placeholder tint (keeps the page balanced until photos arrive). */
   tone?: string;
+  /** One of our own computer-generated images: shown with a "3D visualisation" label. */
+  render?: true;
+  /** Pixel width of the full-size file, for renders that also have a half-size `-half` version. */
+  width?: number;
 }
 
 export interface Service {
@@ -24,6 +28,7 @@ export interface Service {
 export type ProjectCategory = 'residential' | 'commercial' | 'kitchen' | 'bedroom';
 
 export interface Project {
+  /** Also the page address: /projects/<id>/. Use lowercase-with-dashes, e.g. '3bhk-chandlodiya'. */
   id: string;
   name: string;
   type: string;
@@ -33,22 +38,9 @@ export interface Project {
   area: string;
   featured?: boolean;
   image: ImageRef;
-}
-
-export interface InteriorPackage {
-  id: string;
-  name: string;
-  price: string;
-  priceUnit?: string;
-  summary: string;
-  features: string[];
-  highlighted?: boolean;
-  badge?: string;
-}
-
-export interface PackageComparisonRow {
-  feature: string;
-  values: [string, string, string];
+  /** Optional text and extra photos for the project's own page. */
+  description?: string;
+  details?: ImageRef[];
 }
 
 export type GalleryCategory = 'living' | 'bedroom' | 'kitchen' | 'office' | 'details';
@@ -72,10 +64,6 @@ export interface Testimonial {
 export interface Faq {
   question: string;
   answer: string;
-  /** Shown only while the packages themselves are shown. */
-  aboutPackages?: boolean;
-  /** Sentence added to the answer only while the packages are shown. */
-  packageNote?: string;
 }
 
 export interface FilterOption<T extends string> {

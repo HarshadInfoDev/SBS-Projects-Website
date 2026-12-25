@@ -74,21 +74,11 @@ import { Picture } from '../picture/picture';
       position: relative;
       width: 92px;
       height: 92px;
-      border-radius: 50%;
       border: 1px solid var(--c-ivory);
-      background: rgba(247, 243, 236, 0.12);
-      backdrop-filter: blur(4px);
+      background: var(--c-charcoal);
       cursor: pointer;
       margin-bottom: 10px;
-      transition: transform 0.4s var(--ease), background 0.4s;
-      &::before {
-        content: '';
-        position: absolute;
-        inset: -10px;
-        border-radius: 50%;
-        border: 1px solid rgba(201, 169, 110, 0.6);
-        animation: pulse 2.4s ease-out infinite;
-      }
+      transition: background 0.25s;
       span {
         position: absolute;
         left: 52%;
@@ -99,36 +89,21 @@ import { Picture } from '../picture/picture';
         border-color: transparent transparent transparent var(--c-ivory);
       }
       &:hover {
-        transform: scale(1.06);
-        background: var(--c-gold);
-      }
-    }
-    @keyframes pulse {
-      from {
-        transform: scale(0.9);
-        opacity: 1;
-      }
-      to {
-        transform: scale(1.35);
-        opacity: 0;
+        background: var(--c-teak);
       }
     }
     .vs__soon {
-      font-size: 11px;
-      letter-spacing: 3px;
-      font-weight: 700;
-      text-transform: uppercase;
+      font-weight: 600;
       border: 1px solid var(--c-gold);
-      color: var(--c-gold);
       padding: 8px 14px;
     }
     .vs__title {
       font-family: var(--f-display);
+      font-weight: 300;
       font-size: clamp(30px, 3.4vw, 48px);
       line-height: 1.1;
     }
     .vs__caption {
-      font-size: 15px;
       color: #ede6da;
       max-width: 520px;
     }

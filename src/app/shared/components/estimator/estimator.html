@@ -1,7 +1,7 @@
 <div class="est">
   <div class="est__controls">
     <fieldset class="est__group">
-      <legend>1 · Your space</legend>
+      <legend>Your space</legend>
       <div class="est__chips">
         @for (t of cfg.homeTypes; track t.id) {
           <button type="button" class="est__chip" [class.is-active]="type() === t.id" [attr.aria-pressed]="type() === t.id"
@@ -11,35 +11,33 @@
     </fieldset>
 
     <div class="est__group">
-      <label class="est__legend" for="est-area">2 · Carpet area <strong>{{ area() }} sq ft</strong></label>
+      <label class="est__legend" for="est-area">Carpet area <strong>{{ area() }} sq ft</strong></label>
       <input id="est-area" class="est__range" type="range" [min]="cfg.area.min" [max]="cfg.area.max" [step]="cfg.area.step"
-        [value]="area()" (input)="setArea($event)" [style.--fill]="((area() - cfg.area.min) / (cfg.area.max - cfg.area.min)) * 100 + '%'" />
-      <div class="est__scale" aria-hidden="true"><span>{{ cfg.area.min }}</span><span>{{ cfg.area.max }}</span></div>
+        [value]="area()" (input)="setArea($event)" [style.--fill]="fill()" />
     </div>
 
     <fieldset class="est__group">
-      <legend>{{ showPackages ? '3 · Package' : '3 · Example finish level' }}</legend>
+      <legend>Finish</legend>
       <div class="est__chips">
-        @for (p of packages; track p.id) {
-          <button type="button" class="est__chip" [class.is-active]="pkg() === p.id" [attr.aria-pressed]="pkg() === p.id"
-            (click)="pkg.set(p.id)">{{ p.name }}</button>
+        @for (l of cfg.levels; track l.id) {
+          <button type="button" class="est__chip" [class.is-active]="levelId() === l.id" [attr.aria-pressed]="levelId() === l.id"
+            (click)="levelId.set(l.id)">{{ l.label }}</button>
         }
       </div>
+      <p class="est__hint">{{ level().note }}</p>
     </fieldset>
   </div>
 
   <div class="est__result" aria-live="polite">
-    <span class="est__label">{{ cfg.ratesAreSample ? 'Example only, not a quote' : 'Indicative budget' }}</span>
-    <p class="est__value">{{ range().min }} <span>–</span> {{ range().max }}</p>
-    <p class="est__summary">{{ typeLabel() }} · {{ area() }} sq ft · {{ pkgName() }} {{ showPackages ? 'package' : 'level' }}</p>
-    <a class="btn btn--gold" [href]="quoteLink()" target="_blank" rel="noopener">
-      <app-icon name="whatsapp" [size]="18" [stroke]="1.7" /> {{ cfg.ratesAreSample ? 'Ask us for a real quote' : 'Get an exact quote' }}
-    </a>
+    <span class="est__label">{{ cfg.ratesAreSample ? 'Example figures, not a quote' : 'Indicative budget' }}</span>
+    <p class="est__value"><span>{{ range().min }}</span> to <span>{{ range().max }}</span></p>
+    <p class="est__summary">{{ typeLabel() }}, {{ area() }} sq ft, {{ level().label.toLowerCase() }} finish</p>
+    <a class="btn btn--dark" [href]="quoteLink()" target="_blank" rel="noopener">{{ cfg.ratesAreSample ? 'Ask for a real quote' : 'Get an exact quote' }}</a>
     <p class="est__fine">
       @if (cfg.ratesAreSample) {
-        <strong>These are example figures, not SBS PROJECTS prices.</strong>
+        These are not SBS PROJECTS prices.
       }
-      Final cost depends on site measurements, materials and finishes.
+      The final cost depends on site measurements, materials and finishes.
     </p>
   </div>
 </div>

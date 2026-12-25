@@ -1,39 +1,31 @@
 @use '../../../../styles/breakpoints' as bp;
 
-.progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 60;
-  background: var(--c-gold);
-  transform-origin: left center;
-  transform: scaleX(0);
-  pointer-events: none;
-}
-
 .wa-float {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  right: 20px;
+  bottom: 20px;
   z-index: 50;
+  width: 52px;
+  height: 52px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
   background: var(--c-whatsapp);
   color: var(--c-white);
-  text-decoration: none;
-  padding: 14px 20px 14px 16px;
-  border-radius: 40px;
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
-  transition: transform 0.35s var(--ease);
+  view-transition-name: wa-float;
+  transition: background 0.25s;
 
   &:hover {
+    background: var(--c-charcoal);
     color: var(--c-white);
-    transform: translateY(-3px);
+  }
+}
+
+// Narrow gutters: sit flush with the window edge so the button stays off the text and fields
+@media (max-width: bp.$bp-tablet) {
+  .wa-float {
+    right: 0;
+    width: 44px;
   }
 }
 
@@ -48,33 +40,27 @@
 
   .mobile-bar {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: auto 0 0;
     z-index: 50;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    background: var(--c-charcoal);
-    border-top: 1px solid var(--c-charcoal-2);
+    background: var(--c-ivory);
+    border-top: 1px solid var(--c-sand);
     padding-bottom: env(safe-area-inset-bottom);
+    view-transition-name: mobile-bar;
 
     a {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 4px;
-      padding: 10px 4px 12px;
-      min-height: 58px;
-      color: var(--c-ivory);
+      justify-content: center;
+      min-height: 56px;
+      color: var(--c-charcoal);
       text-decoration: none;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-  }
+      font-weight: 600;
 
-  .mobile-bar__wa {
-    background: var(--c-whatsapp);
+      & + a {
+        border-left: 1px solid var(--c-sand);
+      }
+    }
   }
 }

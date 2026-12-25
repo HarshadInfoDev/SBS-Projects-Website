@@ -1,5 +1,6 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 import { ARTICLES } from './data/articles.data';
+import { SHOWCASE_SLUGS } from './data/showcase';
 
 /** Every page is prerendered to static HTML at build time (fast, SEO-friendly, host anywhere). */
 export const serverRoutes: ServerRoute[] = [
@@ -7,7 +8,12 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'about', renderMode: RenderMode.Prerender },
   { path: 'services', renderMode: RenderMode.Prerender },
   { path: 'projects', renderMode: RenderMode.Prerender },
-  { path: 'packages', renderMode: RenderMode.Prerender },
+  {
+    path: 'projects/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () => SHOWCASE_SLUGS.map((slug) => ({ slug })),
+  },
+  { path: 'packages', renderMode: RenderMode.Prerender }, // redirect to /contact/
   { path: 'gallery', renderMode: RenderMode.Prerender },
   { path: 'contact', renderMode: RenderMode.Prerender },
   { path: 'ideas', renderMode: RenderMode.Prerender },

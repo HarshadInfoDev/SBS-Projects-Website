@@ -30,15 +30,13 @@
               }
             ],
             "styles": [
-              "node_modules/@fontsource/cormorant-garamond/latin-400.css",
-              "node_modules/@fontsource/cormorant-garamond/latin-500.css",
+              "node_modules/@fontsource/ysabeau/latin-300.css",
+              "node_modules/@fontsource/ysabeau/latin-ext-300.css",
+              "node_modules/@fontsource/ysabeau/latin-400.css",
+              "node_modules/@fontsource/ysabeau-office/latin-400.css",
+              "node_modules/@fontsource/ysabeau-office/latin-500.css",
+              "node_modules/@fontsource/ysabeau-office/latin-600.css",
               "node_modules/@fontsource/cormorant-garamond/latin-600.css",
-              "node_modules/@fontsource/cormorant-garamond/latin-400-italic.css",
-              "node_modules/@fontsource/cormorant-garamond/latin-500-italic.css",
-              "node_modules/@fontsource/manrope/latin-400.css",
-              "node_modules/@fontsource/manrope/latin-500.css",
-              "node_modules/@fontsource/manrope/latin-600.css",
-              "node_modules/@fontsource/manrope/latin-700.css",
               "src/styles.scss"
             ],
             "server": "src/main.server.ts",

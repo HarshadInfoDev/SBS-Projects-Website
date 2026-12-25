@@ -13,7 +13,7 @@
 
     <figure class="lb__figure">
       <div class="lb__frame">
-        <app-picture [image]="item.image" sizes="(max-width: 1100px) 92vw, 1000px" [priority]="true" />
+        <app-picture [image]="item.image" sizes="92vw" [priority]="true" [label]="false" />
       </div>
       <figcaption class="lb__caption">
         <button type="button" class="lb__btn" aria-label="Previous photo" (click)="step(-1)">
@@ -21,7 +21,7 @@
         </button>
         <span class="lb__title">
           {{ item.title }}
-          <span class="lb__count">{{ (index() ?? 0) + 1 }} / {{ items().length }}</span>
+          <span class="lb__count">{{ (index() ?? 0) + 1 }} of {{ items().length }}@if (kind(item.image); as k) {, {{ k }}}</span>
         </span>
         <button type="button" class="lb__btn" aria-label="Next photo" (click)="step(1)">
           <app-icon name="arrow-right" [size]="20" />

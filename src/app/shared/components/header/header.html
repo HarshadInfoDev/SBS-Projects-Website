@@ -1,4 +1,4 @@
-<header class="header">
+<header class="header" [class.header--solid]="scrolled() || open()">
   <div class="container header__bar">
     <app-logo />
 
@@ -15,10 +15,7 @@
     </nav>
 
     <div class="header__actions">
-      <a class="header__phone" [href]="'tel:' + phone.tel">
-        <app-icon name="phone" [size]="18" />
-        {{ phone.display }}
-      </a>
+      <a class="header__phone" [href]="'tel:' + phone.tel">{{ phone.display }}</a>
       <a routerLink="/contact" class="btn btn--dark header__cta">Get a quote</a>
     </div>
 
@@ -30,25 +27,26 @@
       aria-controls="mobile-menu"
       (click)="toggle()"
     >
-      <app-icon [name]="open() ? 'close' : 'menu'" [size]="22" />
+      <app-icon [name]="open() ? 'close' : 'menu'" [size]="26" [stroke]="1.4" />
     </button>
   </div>
-
-  @if (open()) {
-    <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile">
-      @for (item of nav; track item.path) {
-        <a
-          [routerLink]="item.path"
-          routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
-          ariaCurrentWhenActive="page"
-          >{{ item.label }}</a
-        >
-      }
-      <div class="mobile-menu__actions">
-        <a class="btn mobile-menu__call" [href]="'tel:' + phone.tel">Call us</a>
-        <a class="btn btn--gold" [href]="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
-      </div>
-    </nav>
-  }
 </header>
+
+@if (open()) {
+  <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile">
+    @for (item of nav; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        ariaCurrentWhenActive="page"
+        (click)="close()"
+        >{{ item.label }}</a
+      >
+    }
+    <div class="mobile-menu__actions">
+      <a class="btn btn--dark" routerLink="/contact" (click)="close()">Get a quote</a>
+      <a class="btn btn--outline" [href]="'tel:' + phone.tel">Call {{ phone.display }}</a>
+    </div>
+  </nav>
+}

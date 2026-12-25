@@ -1,6 +1,5 @@
 import { ABOUT, TESTIMONIALS } from './content.data';
 import { VIDEOS } from './media.config';
-import { PACKAGES_ARE_SAMPLE, PACKAGE_FAQS } from './packages.data';
 import { PROJECTS } from './projects.data';
 import { SITE, canShow, isPlaceholder } from './site.config';
 
@@ -14,13 +13,6 @@ export const VISIBLE_PROJECTS = PROJECTS.filter((p) => canShow(projectIsSample(p
 export const PROJECTS_ARE_SAMPLE = VISIBLE_PROJECTS.some(projectIsSample);
 
 export const VISIBLE_TESTIMONIALS = TESTIMONIALS.filter((t) => canShow(t.isSample));
-
-export const SHOW_PACKAGES = canShow(PACKAGES_ARE_SAMPLE);
-/** Questions about packages make sense only while the packages are on the page. */
-export const VISIBLE_FAQS = PACKAGE_FAQS.filter((f) => SHOW_PACKAGES || !f.aboutPackages).map((f) => ({
-  question: f.question,
-  answer: SHOW_PACKAGES && f.packageNote ? `${f.answer} ${f.packageNote}` : f.answer,
-}));
 
 export const SHOW_VIDEO = canShow(!VIDEOS.showreel.youtube);
 

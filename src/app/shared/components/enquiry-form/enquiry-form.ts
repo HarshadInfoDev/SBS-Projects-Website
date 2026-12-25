@@ -48,7 +48,7 @@ export class EnquiryForm implements OnInit {
   readonly idPrefix = input('enq');
   /** Pre-select a project type (e.g. from a service's "Enquire" button). */
   readonly presetType = input<string | null>(null);
-  /** Pre-fill the requirement box (e.g. "Interested in the Signature package"). */
+  /** Pre-fill the requirement box (e.g. from a design concept page). */
   readonly presetMessage = input<string | null>(null);
 
   protected readonly types = PROJECT_TYPES;

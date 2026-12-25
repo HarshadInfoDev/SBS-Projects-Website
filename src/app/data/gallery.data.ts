@@ -1,8 +1,18 @@
-import { MEDIA } from './media.config';
+import { MEDIA, RENDERS } from './media.config';
 import { FilterOption, GalleryCategory, GalleryItem } from './models';
 
-/** Gallery photos. Add `image.src` for each real photo; `size` 3 = tall tile, 2 = short tile. */
+/** Gallery images, our own 3D visualisations first. `size` 3 = tall tile, 2 = wide tile. */
 export const GALLERY: GalleryItem[] = [
+  { id: 'r1', title: 'Living room with a teak jaali', category: 'living', size: 2, image: RENDERS.livingRoom },
+  { id: 'r2', title: 'Jaali light on limestone', category: 'details', size: 3, image: RENDERS.livingJaali },
+  { id: 'r3', title: 'Marble island and Kota stone', category: 'kitchen', size: 2, image: RENDERS.kitchen },
+  { id: 'r4', title: 'Fluted teak under marble', category: 'kitchen', size: 3, image: RENDERS.kitchenIsland },
+  { id: 'r5', title: 'Teak panels behind the bed', category: 'bedroom', size: 2, image: RENDERS.bedroom },
+  { id: 'r6', title: 'Full-height wardrobe', category: 'bedroom', size: 3, image: RENDERS.bedroomWardrobe },
+  { id: 'r7', title: 'Study with teak shelving', category: 'office', size: 2, image: RENDERS.study },
+  { id: 'r8', title: 'Shelving, wall to wall', category: 'details', size: 3, image: RENDERS.studyJoinery },
+  { id: 'r9', title: 'Oat bouclé sofa', category: 'living', size: 3, image: RENDERS.livingSofa },
+  { id: 'r10', title: 'Bedside pendant', category: 'bedroom', size: 3, image: RENDERS.bedroomBedside },
   { id: 'g1', title: 'Living room', category: 'living', size: 3, image: MEDIA.gal1 },
   { id: 'g2', title: 'Modular kitchen', category: 'kitchen', size: 2, image: MEDIA.gal2 },
   { id: 'g3', title: 'Master bedroom', category: 'bedroom', size: 3, image: MEDIA.gal3 },

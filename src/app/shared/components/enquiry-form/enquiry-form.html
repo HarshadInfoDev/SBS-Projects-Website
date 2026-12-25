@@ -4,7 +4,7 @@
       <div class="form__msg form__msg--ok" tabindex="-1" role="status">
         <app-icon name="check" [size]="20" />
         <span>
-          <strong>Thank you{{ sentName() ? ', ' + sentName() : '' }} — we've received your enquiry.</strong>
+          <strong>Thank you{{ sentName() ? ', ' + sentName() : '' }}. We have received your enquiry.</strong>
           Our team will call you on {{ sentPhone() }} shortly. Need a faster reply?
           <a [href]="lastWhatsapp()" target="_blank" rel="noopener">Chat with us on WhatsApp</a>.
         </span>
@@ -14,7 +14,7 @@
       <div class="form__msg form__msg--info" tabindex="-1" role="status">
         <app-icon name="whatsapp" [size]="20" [stroke]="1.7" />
         <span>
-          <strong>Almost done — please tap “Send” in WhatsApp</strong> so your enquiry reaches us.
+          <strong>Almost done. Please tap “Send” in WhatsApp</strong> so your enquiry reaches us.
           WhatsApp didn't open? <a [href]="lastWhatsapp()" target="_blank" rel="noopener">Open it again</a>,
           call <a [href]="'tel:' + site.phones[0].tel">{{ site.phones[0].display }}</a> or email
           <a [href]="'mailto:' + site.email">{{ site.email }}</a>.
@@ -24,8 +24,8 @@
     @case ('error') {
       <div class="form__msg form__msg--err" tabindex="-1" role="alert">
         <span>
-          <strong>Sorry, your enquiry couldn't be sent right now.</strong> Your details are still filled in —
-          please <a [href]="lastWhatsapp()" target="_blank" rel="noopener">send them on WhatsApp</a> or call
+          <strong>Sorry, your enquiry couldn't be sent right now.</strong> Your details are still filled in.
+          Please <a [href]="lastWhatsapp()" target="_blank" rel="noopener">send them on WhatsApp</a> or call
           <a [href]="'tel:' + site.phones[0].tel">{{ site.phones[0].display }}</a>.
         </span>
       </div>
@@ -112,7 +112,7 @@
       {{ status() === 'sending' ? 'Sending…' : 'Send enquiry' }}
     </button>
     <a class="form__wa" [href]="whatsappHref()" target="_blank" rel="noopener">
-      Or send on WhatsApp <app-icon name="arrow-right" [size]="16" />
+      Or send it on WhatsApp
     </a>
   </div>
   <p class="form__note">

@@ -1,39 +1,32 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { PROJECT_CATEGORY_LABEL } from '../../../data/projects.data';
-import { Project } from '../../../data/models';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ShowcaseItem } from '../../../data/showcase';
+import { RevealDirective } from '../../directives/reveal.directive';
 import { Picture } from '../picture/picture';
 
-/**
- * Portfolio card.
- * - 'card': photo above details (Projects page)
- * - 'overlay': details over the photo (homepage featured strip)
- * Clicking opens the photo viewer via the `open` output.
- */
+/** Portfolio plate: a large image with its title underneath. Its image grows into the project's own page. */
 @Component({
   selector: 'app-project-card',
-  imports: [Picture],
+  imports: [RouterLink, Picture, RevealDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="pc lift" [class.pc--overlay]="variant() === 'overlay'" (click)="open.emit()"
-      [attr.aria-label]="'View ' + project().type + ' project photo'">
-      <div class="pc__media zoom">
-        <app-picture [image]="project().image" [sizes]="sizes()" [dark]="variant() === 'overlay'" />
+    <a class="pc" [class.pc--tall]="tall()" [routerLink]="['/projects', item().slug]">
+      <div class="pc__media" [style.view-transition-name]="'plate-' + item().slug" appReveal>
+        <app-picture [image]="item().image" [sizes]="sizes()" [label]="label()" />
       </div>
       <div class="pc__body">
-        <span class="pc__cat">{{ category() }}@if (variant() === 'overlay') { · {{ project().location }} }</span>
-        <span class="pc__title">{{ project().name }} — {{ project().type }}</span>
-        @if (variant() === 'card') {
-          <span class="pc__meta">{{ project().location }} · {{ project().year }} · {{ project().area }}</span>
-        }
+        <h3 class="pc__title">{{ item().title }}</h3>
+        <p class="pc__note">{{ item().note }}</p>
       </div>
-    </button>
+    </a>
   `,
   styleUrl: './project-card.scss',
 })
 export class ProjectCard {
-  readonly project = input.required<Project>();
-  readonly variant = input<'card' | 'overlay'>('card');
-  readonly sizes = input('(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw');
-  readonly open = output<void>();
-  protected readonly category = computed(() => PROJECT_CATEGORY_LABEL[this.project().category]);
+  readonly item = input.required<ShowcaseItem>();
+  readonly sizes = input('(max-width: 900px) 100vw, 60vw');
+  /** Portrait crop. */
+  readonly tall = input(false);
+  /** The "3D visualisation" label; turn off only where the text beside it already says so. */
+  readonly label = input(true);
 }

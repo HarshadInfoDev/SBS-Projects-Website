@@ -8,7 +8,7 @@ import { Icon } from '../icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="share" role="group" aria-label="Share this page">
-      <span class="share__label">Share</span>
+      <span class="share__label">Share this guide</span>
       <a [href]="links().whatsapp" target="_blank" rel="noopener" aria-label="Share on WhatsApp">
         <app-icon name="whatsapp" [size]="18" />
       </a>
@@ -31,40 +31,35 @@ import { Icon } from '../icon/icon';
       gap: 10px;
     }
     .share__label {
-      font-size: 11px;
-      letter-spacing: 3px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--c-gold-deep);
-      margin-right: 4px;
+      font-weight: 600;
+      margin-right: 8px;
     }
     a,
     button {
       min-width: 44px;
       height: 44px;
       padding: 0 12px;
-      border: 1px solid #cfc2ad;
+      border: 1px solid var(--c-sand);
       background: transparent;
       color: var(--c-charcoal);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       transition:
         background 0.3s,
         color 0.3s;
       &:hover {
-        background: var(--c-charcoal);
-        color: var(--c-ivory);
+        border-color: var(--c-charcoal);
       }
     }
     .share__in {
       font-family: var(--f-body);
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 600;
     }
   `,
 })

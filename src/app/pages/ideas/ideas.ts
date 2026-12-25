@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { BUSINESS_ID, SeoService, absoluteUrl } from '../../core/seo.service';
 import { ARTICLES } from '../../data/articles.data';
 import { MEDIA } from '../../data/media.config';
-import { SHOW_PACKAGES } from '../../data/visible-content';
 import { CtaBand } from '../../shared/components/cta-band/cta-band';
 import { PageHero } from '../../shared/components/page-hero/page-hero';
 import { Picture } from '../../shared/components/picture/picture';
@@ -15,26 +14,25 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-hero
-      title="Ideas & Guides"
-      crumb="Ideas"
-      [image]="media.bannerGallery"
+      title="Ideas and guides"
+      crumb="Ideas and guides"
+      [image]="media.bannerIdeas"
       intro="Practical advice on planning interiors, kitchens and offices in Ahmedabad."
     />
 
     <section class="container section" aria-labelledby="guides-title">
       <h2 class="sr-only" id="guides-title">All guides</h2>
-      <ul class="grid">
+      <ul class="guides">
         @for (a of articles; track a.slug) {
-          <li appReveal>
-            <a class="card lift" [routerLink]="['/ideas', a.slug]">
-              <div class="card__media zoom">
-                <app-picture [image]="a.image" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 40vw" />
+          <li>
+            <a class="guide" [routerLink]="['/ideas', a.slug]">
+              <div class="guide__media" appReveal>
+                <app-picture [image]="a.image" sizes="(max-width: 900px) 100vw, 42vw" />
               </div>
-              <div class="card__body">
-                <span class="card__meta">{{ a.category }} · {{ a.readMinutes }} min read</span>
-                <h3 class="card__title">{{ a.title }}</h3>
-                <p class="muted">{{ a.description }}</p>
-                <span class="card__more">Read the guide →</span>
+              <div class="guide__body">
+                <h3 class="h2 h2--md guide__title">{{ a.title }}</h3>
+                <p class="lead">{{ a.description }}</p>
+                <p class="muted">{{ a.readMinutes }} minute read</p>
               </div>
             </a>
           </li>
@@ -44,68 +42,50 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 
     <app-cta-band title="Have a question about your own space?">
       <a routerLink="/contact" class="btn btn--dark">Ask our team</a>
-      <a routerLink="/packages" class="btn btn--outline">{{ showPackages ? 'See packages' : 'Quotes and budget planner' }}</a>
+      <a routerLink="/contact" fragment="planner" class="link-underline">Try the budget planner</a>
     </app-cta-band>
   `,
   styles: `
-    .grid {
+    .guides {
       list-style: none;
       padding: 0;
-      margin: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
-      gap: 28px;
-    }
-    .card {
-      height: 100%;
       display: flex;
       flex-direction: column;
-      background: var(--c-white);
+      gap: clamp(56px, 6vw, 104px);
+    }
+    .guide {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 28px clamp(32px, 5vw, 88px);
+      align-items: center;
       color: var(--c-charcoal);
       text-decoration: none;
-      &:hover {
-        color: var(--c-charcoal);
+      &:hover .guide__title {
+        text-decoration: underline;
+        text-decoration-color: var(--c-gold-line);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.14em;
       }
     }
-    .card__media {
+    .guide__media {
       position: relative;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 4 / 3;
     }
-    .card__body {
-      padding: 28px 28px 32px;
+    .guide__body {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      flex: 1;
+      gap: 16px;
     }
-    .card__meta {
-      font-size: 11px;
-      letter-spacing: 3px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--c-gold-deep);
-    }
-    .card__title {
-      font-family: var(--f-display);
-      font-weight: 600;
-      font-size: 28px;
-      line-height: 1.2;
-    }
-    .card__more {
-      margin-top: auto;
-      padding-top: 8px;
-      font-size: 12px;
-      letter-spacing: 2px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--c-gold-deep);
+    @media (max-width: 900px) {
+      .guide {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
   `,
 })
 export class IdeasPage {
   protected readonly media = MEDIA;
   protected readonly articles = ARTICLES;
-  protected readonly showPackages = SHOW_PACKAGES;
 
   constructor() {
     inject(SeoService).set({
@@ -113,7 +93,7 @@ export class IdeasPage {
       description:
         'Practical guides on 2BHK and 3BHK interiors, modular kitchens, interior budgets and office fit-outs in Ahmedabad, written by the SBS PROJECTS team.',
       path: '/ideas/',
-      breadcrumbs: [{ name: 'Ideas & Guides', path: '/ideas/' }],
+      breadcrumbs: [{ name: 'Ideas and guides', path: '/ideas/' }],
       schema: [
         {
           '@type': 'ItemList',
@@ -125,7 +105,7 @@ export class IdeasPage {
             name: a.title,
           })),
         },
-        { '@type': 'CollectionPage', name: 'Ideas & Guides', publisher: { '@id': BUSINESS_ID } },
+        { '@type': 'CollectionPage', name: 'Ideas and guides', publisher: { '@id': BUSINESS_ID } },
       ],
     });
   }

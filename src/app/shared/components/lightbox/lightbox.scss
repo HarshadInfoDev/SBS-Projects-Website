@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(18, 17, 15, 0.95);
+  background: var(--c-charcoal);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -21,15 +21,18 @@
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  width: min(1000px, 92vw);
+  width: min(1240px, 92vw);
 }
 
 .lb__frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 2;
-  max-height: 74vh;
-  animation: rise 0.45s var(--ease) both;
+  height: 74vh;
+
+  ::ng-deep img {
+    object-fit: contain;
+    background: none !important;
+  }
 }
 
 .lb__caption {
@@ -41,22 +44,26 @@
 
 .lb__title {
   font-family: var(--f-display);
-  font-size: 24px;
-  min-width: 220px;
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1.15;
+  min-width: 260px;
   text-align: center;
 }
 
 .lb__count {
   font-family: var(--f-body);
-  font-size: 12px;
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 400;
   color: var(--c-on-dark-muted);
-  margin-left: 8px;
 }
 
 .lb__btn {
   width: 48px;
   height: 48px;
-  border: 1px solid #4a4640;
+  border: 1px solid var(--c-charcoal-2);
   background: transparent;
   color: var(--c-ivory);
   display: inline-flex;

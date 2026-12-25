@@ -1,10 +1,13 @@
-<app-page-hero title="About SBS Projects" crumb="About us" [image]="media.bannerAbout" />
+<app-page-hero
+  title="One team for the design, the furniture and the site"
+  crumb="About"
+  [image]="media.bannerAbout"
+/>
 
-<section class="container section split" aria-labelledby="story-title">
-  <div class="stack" appReveal>
-    <span class="eyebrow">{{ showStory ? 'Our story' : 'What we do' }}</span>
-    <h2 class="h2" id="story-title">Interiors, furniture and turnkey projects — <em>delivered as one.</em></h2>
-    <p class="lead">{{ site.about }}</p>
+<section class="container section intro" aria-labelledby="story-title">
+  <h2 class="h3" id="story-title">{{ showStory ? 'Our story' : 'What we do' }}</h2>
+  <div class="intro__text">
+    <p class="intro__lead">{{ site.about }}</p>
     @if (showStory) {
       <p class="lead">{{ about.founderStory }}</p>
     }
@@ -16,22 +19,31 @@
       </dl>
     }
   </div>
-  <div class="mosaic" appReveal>
-    <div class="mosaic__tall zoom"><app-picture [image]="media.founder" sizes="(max-width: 1060px) 50vw, 25vw" /></div>
-    <div class="zoom"><app-picture [image]="media.factory" sizes="(max-width: 1060px) 50vw, 25vw" /></div>
-    <div class="zoom"><app-picture [image]="media.site" sizes="(max-width: 1060px) 50vw, 25vw" /></div>
+</section>
+
+<section class="factory" aria-labelledby="factory-title">
+  <div class="factory__plate" appReveal>
+    <app-picture [image]="media.aboutDetail" sizes="(max-width: 900px) 100vw, 50vw" />
+  </div>
+  <div class="factory__text">
+    <h2 class="h2" id="factory-title">Furniture made at our own factory in Gota</h2>
+    <p class="lead">
+      Modular kitchens, wardrobes, storage, TV units and bespoke pieces are produced at our Gota factory, so quality and
+      finishing stay in our hands from cutting to installation.
+    </p>
+    <a routerLink="/services" fragment="furniture" class="link-underline">See the furniture service</a>
   </div>
 </section>
 
 @if (showMissionVision) {
   <section class="band-dark" aria-label="Mission and vision">
-    <div class="container mv">
-      <div class="mv__item" appReveal>
-        <span class="eyebrow">Our mission</span>
+    <div class="container section mv">
+      <div>
+        <h2 class="h3">Our mission</h2>
         <p>{{ about.mission }}</p>
       </div>
-      <div class="mv__item" appReveal>
-        <span class="eyebrow">Our vision</span>
+      <div>
+        <h2 class="h3">Our vision</h2>
         <p>{{ about.vision }}</p>
       </div>
     </div>
@@ -39,24 +51,18 @@
 }
 
 <section class="container section" aria-labelledby="strengths-title">
-  <div class="section-head" appReveal>
-    <div class="section-head__text">
-      <span class="eyebrow">Our strengths</span>
-      <h2 class="h2" id="strengths-title">What makes working with us easy.</h2>
-    </div>
-  </div>
-  <ol class="strengths">
-    @for (s of about.strengths; track s.title; let i = $index) {
-      <li class="strength lift" appReveal>
-        <span class="numeral strength__num">0{{ i + 1 }}</span>
-        <h3 class="h3">{{ s.title }}</h3>
-        <p class="muted">{{ s.text }}</p>
-      </li>
+  <h2 class="h2 strengths-title" id="strengths-title">What makes working with us easy</h2>
+  <dl class="rows">
+    @for (s of about.strengths; track s.title) {
+      <div>
+        <dt class="h3">{{ s.title }}</dt>
+        <dd class="lead">{{ s.text }}</dd>
+      </div>
     }
-  </ol>
+  </dl>
 </section>
 
-<app-cta-band title="Visit our office or see our factory at work.">
+<app-cta-band title="Visit our office, or see the factory at work">
   <a routerLink="/contact" class="btn btn--dark">Book a visit</a>
-  <a [href]="whatsapp" target="_blank" rel="noopener" class="btn btn--outline">WhatsApp us</a>
+  <a [href]="whatsapp" target="_blank" rel="noopener" class="link-underline">Chat on WhatsApp</a>
 </app-cta-band>

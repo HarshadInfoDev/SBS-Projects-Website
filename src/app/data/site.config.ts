@@ -6,7 +6,7 @@
 export const SITE = {
   /**
    * THE switch for unconfirmed content. While false, visitors never see anything that is still a sample:
-   * testimonials, project cards, package prices and inclusions, the video slot, draft mission and vision,
+   * testimonials, project cards, the video slot, draft mission and vision,
    * and any text still in [square brackets]. Real content appears by itself once it replaces the sample
    * (see "Before launch" in README.md). Set to true only to preview the samples on your own computer.
    */
@@ -120,7 +120,6 @@ export const NAV = [
   { label: 'About', path: '/about' },
   { label: 'Services', path: '/services' },
   { label: 'Projects', path: '/projects' },
-  { label: 'Packages', path: '/packages' },
   { label: 'Gallery', path: '/gallery' },
   { label: 'Contact', path: '/contact' },
 ] as const;
