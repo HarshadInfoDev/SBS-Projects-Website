@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Build (prerendered static site)
-        run: npx ng build --base-href /SBS-Projects-Website/
+        run: npx ng build
       - name: Add 404 fallback and disable Jekyll
         run: |
           cp dist/sbs-projects-website/browser/index.csr.html dist/sbs-projects-website/browser/404.html

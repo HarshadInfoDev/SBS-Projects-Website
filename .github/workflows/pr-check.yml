@@ -1,0 +1,43 @@
+name: Pull request check
+
+# Builds the site as the deploy does and tests that copy, before anything goes live
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npx ng build
+      - run: cp dist/sbs-projects-website/browser/index.csr.html dist/sbs-projects-website/browser/404.html
+      - run: pip install playwright pillow && python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Run end-to-end checks against the build
+        run: |
+          (npm run serve:dist > /dev/null 2>&1 &)
+          timeout 60 sh -c 'until curl -sf http://localhost:4300 > /dev/null; do sleep 1; done'
+          xvfb-run -a python tools/qa/site_check.py http://localhost:4300
+        env:
+          QA_OUT: qa-output
+          BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr-screenshots-${{ matrix.browser }}
+          path: qa-output
