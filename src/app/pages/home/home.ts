@@ -64,9 +64,9 @@ export class HomePage {
 
   constructor() {
     inject(SeoService).set({
-      title: 'Interior Designer in Ahmedabad | SBS PROJECTS',
+      title: 'SBS Projects | Interior Designer in Ahmedabad',
       description:
-        'Interior design, modular furniture and turnkey projects in Ahmedabad by SBS PROJECTS, with our own factory in Gota. Call 97251 16224 to book a site visit.',
+        'SBS Projects plans and builds home and office interiors in Ahmedabad: interior design, furniture from our own Gota factory and turnkey work. Call 97251 16224.',
       path: '/',
     });
   }

@@ -13,6 +13,8 @@ export const SITE = {
   showSampleContent: false as boolean,
 
   name: 'SBS PROJECTS',
+  /** The name as Google should show it above search results (site name). */
+  searchName: 'SBS Projects',
   tagline: 'Interiors · Furniture · Turnkey',
   /** Public website address — used for canonical links, sitemap and social previews. */
   url: 'https://sbsprojects.in',

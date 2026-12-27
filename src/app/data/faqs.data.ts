@@ -22,4 +22,13 @@ export const FAQS: Faq[] = [
     answer:
       'Yes, within our Turnkey Projects service we coordinate civil, electrical, carpentry and material supply.',
   },
+  {
+    question: 'Do you design offices and shops as well as homes?',
+    answer: 'Yes. We work on homes, offices, showrooms and retail spaces across Ahmedabad.',
+  },
+  {
+    question: 'Where are your office and factory?',
+    answer:
+      'Our office is at A-104, Aarmbh Vistara, Chandlodiya. Our furniture factory is at F.F. 18, Goteswar Estate, near Gota Railway Crossing. Both are in Ahmedabad.',
+  },
 ];

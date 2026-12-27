@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BUSINESS_ID, SeoService, absoluteUrl } from '../../core/seo.service';
+import { SeoService, absoluteUrl } from '../../core/seo.service';
 import { ARTICLES } from '../../data/articles.data';
 import { MEDIA } from '../../data/media.config';
 import { CtaBand } from '../../shared/components/cta-band/cta-band';
@@ -93,6 +93,7 @@ export class IdeasPage {
       description:
         'Practical guides on 2BHK and 3BHK interiors, modular kitchens, interior budgets and office fit-outs in Ahmedabad, written by the SBS PROJECTS team.',
       path: '/ideas/',
+      pageType: 'CollectionPage',
       breadcrumbs: [{ name: 'Ideas and guides', path: '/ideas/' }],
       schema: [
         {
@@ -105,7 +106,6 @@ export class IdeasPage {
             name: a.title,
           })),
         },
-        { '@type': 'CollectionPage', name: 'Ideas and guides', publisher: { '@id': BUSINESS_ID } },
       ],
     });
   }

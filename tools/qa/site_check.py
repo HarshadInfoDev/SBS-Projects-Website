@@ -310,7 +310,7 @@ with sync_playwright() as p:
         arrived = False
     ok('mobile menu navigates + closes', arrived, f"url={page.url} menu={page.locator('#mobile-menu').count()} overflow={page.evaluate('document.body.style.overflow')!r}")
     note(f'mobile menu to Services took {time.time() - clicked:.1f} s')
-    ok('mobile menu opens the right page', 'Four services' in page.locator('h1').inner_text(), page.locator('h1').inner_text())
+    ok('mobile menu opens the right page', 'Interior design services' in page.locator('h1').inner_text(), page.locator('h1').inner_text())
     ok('mobile quick-contact bar visible', page.locator('.mobile-bar').is_visible())
     ok('desktop WhatsApp float hidden on mobile', not page.locator('.wa-float').is_visible())
     ctx.close()

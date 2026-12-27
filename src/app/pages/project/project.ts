@@ -99,7 +99,7 @@ export class ProjectPage {
       this.seo.set({
         title: `${p.title}${p.concept ? ', 3D design concept' : ''} | SBS PROJECTS`,
         description: p.concept
-          ? `${p.summary} A 3D design concept by SBS PROJECTS, Ahmedabad, with its layout and materials explained.`
+          ? `${p.summary} A 3D interior concept by SBS PROJECTS, Ahmedabad.`
           : `${p.summary} by SBS PROJECTS.`,
         path: `/projects/${p.slug}/`,
         breadcrumbs: [
