@@ -23,8 +23,8 @@
 
       <nav class="footer__col" aria-label="Footer, services">
         <h2 class="footer__title">Services</h2>
-        @for (s of services; track s.id) {
-          <a routerLink="/services" [fragment]="s.id">{{ s.title }}</a>
+        @for (s of services; track s.path) {
+          <a [routerLink]="s.path">{{ s.label }}</a>
         }
       </nav>
 

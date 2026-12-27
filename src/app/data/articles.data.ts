@@ -110,6 +110,7 @@ export const ARTICLES: Article[] = [
     related: [
       { label: 'Interior design budget: how a quote is built', path: '/ideas/interior-design-budget-guide/' },
       { label: 'Budget planner and quotes', path: '/contact/' },
+      { label: 'Wardrobes and custom furniture', path: '/services/wardrobes-custom-furniture-ahmedabad/' },
       { label: 'See our design concepts', path: '/projects/' },
     ],
   },
@@ -179,7 +180,7 @@ export const ARTICLES: Article[] = [
       },
     ],
     related: [
-      { label: 'Our furniture and kitchen services', path: '/services/' },
+      { label: 'Modular kitchens in Ahmedabad', path: '/services/modular-kitchen-ahmedabad/' },
       { label: 'See the stone and teak kitchen concept', path: '/projects/stone-and-teak-kitchen/' },
       { label: 'Get a kitchen quote', path: '/contact/' },
     ],
@@ -245,7 +246,7 @@ export const ARTICLES: Article[] = [
     related: [
       { label: 'Budget planner and quotes', path: '/contact/' },
       { label: '2BHK and 3BHK planning guide', path: '/ideas/2bhk-3bhk-interior-design-ahmedabad/' },
-      { label: 'Book a site visit', path: '/contact/' },
+      { label: 'Turnkey interiors in Ahmedabad', path: '/services/turnkey-interiors-ahmedabad/' },
     ],
   },
   {
@@ -308,7 +309,7 @@ export const ARTICLES: Article[] = [
       },
     ],
     related: [
-      { label: 'Turnkey and commercial services', path: '/services/' },
+      { label: 'Office, shop and showroom interiors', path: '/services/office-shop-interiors-ahmedabad/' },
       { label: 'See the study and workspace concept', path: '/projects/home-study-workspace/' },
       { label: 'Discuss your office project', path: '/contact/' },
     ],

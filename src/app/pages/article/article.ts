@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnChanges, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { BUSINESS_ID, SeoService, absoluteUrl, imageUrl } from '../../core/seo.service';
 import { ARTICLES, Article, articleBySlug } from '../../data/articles.data';
@@ -20,7 +20,7 @@ const formatDate = (iso: string): string => {
   templateUrl: './article.html',
   styleUrl: './article.scss',
 })
-export class ArticlePage implements OnInit {
+export class ArticlePage implements OnChanges {
   /** From the route /ideas/:slug (component input binding). */
   readonly slug = input.required<string>();
 
@@ -36,7 +36,8 @@ export class ArticlePage implements OnInit {
     whatsappLink(`Hi SBS Projects, I read your guide "${this.article()?.title ?? ''}" and would like to discuss my project.`),
   );
 
-  ngOnInit(): void {
+  /** Runs for the first page and again when a link leads straight to another one. */
+  ngOnChanges(): void {
     const a = this.article();
     if (!a) {
       this.router.navigateByUrl('/not-found', { skipLocationChange: true });
