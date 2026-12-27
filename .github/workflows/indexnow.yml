@@ -1,0 +1,21 @@
+name: Notify search engines (IndexNow)
+
+# Runs after each successful deploy. Covers Bing and other IndexNow engines; Google uses the sitemap.
+on:
+  workflow_run:
+    workflows: ['Build and deploy to GitHub Pages']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 tools/seo/indexnow.py

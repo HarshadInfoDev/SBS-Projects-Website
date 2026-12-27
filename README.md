@@ -57,6 +57,7 @@ Until a key is added, the form validates the details and opens WhatsApp (to +91 
 - **Service areas:** list only the areas you really serve in `areasServed` (`site.config.ts`).
 - **Guides:** add articles in `src/app/data/articles.data.ts` and add each new URL to `public/sitemap.xml`.
 - **Photos for SEO:** name real photo files descriptively, e.g. `3bhk-living-room-chandlodiya-ahmedabad.jpg`, and write an honest `alt` describing the photo.
+- After each deploy, the "Notify search engines (IndexNow)" workflow tells Bing and other IndexNow engines about every page in the sitemap. Keep the 32-character `.txt` key file in `public/`; it is public by design. Google does not use IndexNow and reads the sitemap instead.
 
 ## The 3D home
 The homepage opens as a walk through a 3D home: living room, kitchen, bedroom, study, then the roof lifts off to show the plan.
