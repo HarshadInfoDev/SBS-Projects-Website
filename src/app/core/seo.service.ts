@@ -19,6 +19,8 @@ export interface PageSeo {
   path: string;
   /** Absolute image URL or a path under /public for social previews. */
   image?: string;
+  /** schema.org type of the page itself. */
+  pageType?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage';
   /** 'article' for guides, otherwise 'website'. */
   type?: 'website' | 'article';
   /** Breadcrumb trail after Home (adds BreadcrumbList structured data). */
@@ -45,26 +47,56 @@ export function imageUrl(src?: string): string {
   return base + (s.startsWith('/') ? s : `/${s}`);
 }
 
+const OPENING_HOURS = {
+  '@type': 'OpeningHoursSpecification',
+  dayOfWeek: SITE.openingHours.days,
+  opens: SITE.openingHours.opens,
+  closes: SITE.openingHours.closes,
+};
+
+/** Address lines from site.config.ts, with the city moved to its own field. */
+function postalAddress({ lines, postalCode }: { lines: readonly string[]; postalCode: string }): Record<string, string> {
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: lines.join(', ').replace(`, ${SITE.city}`, ''),
+    addressLocality: SITE.city,
+    addressRegion: SITE.region,
+    postalCode,
+    addressCountry: SITE.country,
+  };
+}
+
 /** Site-wide business data (HomeAndConstructionBusiness = schema.org's type for interior/renovation firms). */
 export function businessSchema(): Record<string, unknown> {
   const sameAs = Object.values(SITE.social).filter(isRealProfile);
   return {
     '@type': 'HomeAndConstructionBusiness',
     '@id': BUSINESS_ID,
-    name: SITE.name,
-    alternateName: 'SBS Projects',
+    name: SITE.searchName,
+    alternateName: SITE.name,
     description: SITE.about,
     url: `${base}/`,
-    logo: `${base}/favicon.svg`,
+    logo: `${base}/apple-touch-icon.png`,
     image: imageUrl(MEDIA.ogImage.src),
     telephone: SITE.phones.map((p) => p.tel),
     email: SITE.email,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: SITE.office.lines[0],
-      addressLocality: 'Chandlodiya, Ahmedabad',
-      addressRegion: SITE.region,
-      addressCountry: SITE.country,
+    contactPoint: SITE.phones.map((p) => ({
+      '@type': 'ContactPoint',
+      telephone: p.tel,
+      contactType: 'customer service',
+      areaServed: SITE.country,
+    })),
+    address: postalAddress(SITE.office),
+    openingHoursSpecification: OPENING_HOURS,
+    department: {
+      '@type': 'HomeAndConstructionBusiness',
+      '@id': `${base}/#factory`,
+      name: `${SITE.searchName} Furniture Factory`,
+      url: `${base}/contact/`,
+      image: imageUrl(MEDIA.ogImage.src),
+      telephone: SITE.phones[0].tel,
+      address: postalAddress(SITE.factory),
+      openingHoursSpecification: OPENING_HOURS,
     },
     areaServed: SITE.areasServed.map((name) => ({ '@type': 'City', name })),
     knowsAbout: [
@@ -103,7 +135,7 @@ export class SeoService {
     this.title.setTitle(page.title);
     this.meta.updateTag({ name: 'description', content: page.description });
     this.meta.updateTag({ property: 'og:type', content: page.type ?? 'website' });
-    this.meta.updateTag({ property: 'og:site_name', content: SITE.name });
+    this.meta.updateTag({ property: 'og:site_name', content: SITE.searchName });
     this.meta.updateTag({ property: 'og:locale', content: 'en_IN' });
     this.meta.updateTag({ property: 'og:title', content: page.title });
     this.meta.updateTag({ property: 'og:description', content: page.description });
@@ -140,12 +172,13 @@ export class SeoService {
         '@type': 'WebSite',
         '@id': WEBSITE_ID,
         url: `${base}/`,
-        name: SITE.name,
+        name: SITE.searchName,
+        alternateName: [SITE.name, new URL(base).hostname],
         inLanguage: 'en-IN',
         publisher: { '@id': BUSINESS_ID },
       },
       {
-        '@type': 'WebPage',
+        '@type': page.pageType ?? 'WebPage',
         '@id': `${url}#webpage`,
         url,
         name: page.title,

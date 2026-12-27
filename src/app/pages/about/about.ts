@@ -32,6 +32,7 @@ export class AboutPage {
       description:
         'SBS PROJECTS is an Ahmedabad interior, furniture and turnkey company with its own furniture factory in Gota: practical planning and coordinated execution.',
       path: '/about/',
+      pageType: 'AboutPage',
       breadcrumbs: [{ name: 'About', path: '/about/' }],
     });
   }

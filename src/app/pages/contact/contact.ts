@@ -42,6 +42,7 @@ export class ContactPage {
       description:
         'Call +91 97251 16224 or WhatsApp SBS PROJECTS. Office in Chandlodiya and furniture factory in Gota, Ahmedabad. Send your interior enquiry today.',
       path: '/contact/',
+      pageType: 'ContactPage',
       breadcrumbs: [{ name: 'Contact', path: '/contact/' }],
     });
   }

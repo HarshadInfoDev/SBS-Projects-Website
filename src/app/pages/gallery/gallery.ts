@@ -31,6 +31,7 @@ export class GalleryPage {
       description:
         'Living room, bedroom, modular kitchen and office interior ideas for inspiration from SBS PROJECTS, Ahmedabad. Tap any photo to view it full screen.',
       path: '/gallery/',
+      pageType: 'CollectionPage',
       breadcrumbs: [{ name: 'Gallery', path: '/gallery/' }],
     });
   }

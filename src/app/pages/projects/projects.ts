@@ -46,6 +46,7 @@ export class ProjectsPage {
         ? 'Residential, commercial, modular kitchen and bedroom interior projects by SBS PROJECTS in Ahmedabad, with the design concepts behind them.'
         : 'Living room, kitchen, bedroom and study design concepts by SBS PROJECTS, Ahmedabad, shown in 3D with the planning and materials behind each room.',
       path: '/projects/',
+      pageType: 'CollectionPage',
       breadcrumbs: [{ name: 'Projects', path: '/projects/' }],
       schema: [
         {

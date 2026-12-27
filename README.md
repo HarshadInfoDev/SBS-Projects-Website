@@ -53,6 +53,7 @@ Until a key is added, the form validates the details and opens WhatsApp (to +91 
 ## SEO
 - Every page sets its own title, description, canonical URL, social preview and structured data in its `.ts` file (search for `SeoService`).
 - **Google Search Console:** choose "URL prefix" → `https://sbsprojects.in/` → "HTML tag" method; paste only the code into `googleSiteVerification` in `site.config.ts`, push, then click Verify.
+- **Name in Google:** `searchName` in `site.config.ts` ("SBS Projects") is the site name Google is asked to show. Keep it the same as the Google Business Profile name. Office and factory addresses in the structured data come from the same file.
 - **Service areas:** list only the areas you really serve in `areasServed` (`site.config.ts`).
 - **Guides:** add articles in `src/app/data/articles.data.ts` and add each new URL to `public/sitemap.xml`.
 - **Photos for SEO:** name real photo files descriptively, e.g. `3bhk-living-room-chandlodiya-ahmedabad.jpg`, and write an honest `alt` describing the photo.
