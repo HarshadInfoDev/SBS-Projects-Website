@@ -39,17 +39,24 @@ export const SITE = {
   office: {
     label: 'Office',
     lines: ['A-104, Aarmbh Vistara', 'Chandlodiya, Ahmedabad'],
+    postalCode: '382481',
     mapQuery: 'Aarmbh Vistara Chandlodiya Ahmedabad',
   },
   factory: {
     label: 'Factory',
     lines: ['F.F. 18, Goteswar Estate', 'Nr. Gota Railway Crossing, Gota, Ahmedabad'],
+    postalCode: '382481',
     mapQuery: 'Goteswar Estate Gota Ahmedabad',
   },
 
+  /** The same hours for search engines (24-hour clock). Change both together, and the Google Business Profile. */
+  openingHours: {
+    days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    opens: '10:00',
+    closes: '19:00',
+  },
   hours: [
-    { days: 'Monday – Saturday', time: '[Confirm hours]' },
-    { days: 'Sunday', time: '[Confirm]' },
+    { days: 'Monday – Saturday', time: '10 am – 7 pm' },
   ],
 
   /**

@@ -47,13 +47,21 @@ export function imageUrl(src?: string): string {
   return base + (s.startsWith('/') ? s : `/${s}`);
 }
 
+const OPENING_HOURS = {
+  '@type': 'OpeningHoursSpecification',
+  dayOfWeek: SITE.openingHours.days,
+  opens: SITE.openingHours.opens,
+  closes: SITE.openingHours.closes,
+};
+
 /** Address lines from site.config.ts, with the city moved to its own field. */
-function postalAddress(lines: readonly string[]): Record<string, string> {
+function postalAddress({ lines, postalCode }: { lines: readonly string[]; postalCode: string }): Record<string, string> {
   return {
     '@type': 'PostalAddress',
     streetAddress: lines.join(', ').replace(`, ${SITE.city}`, ''),
     addressLocality: SITE.city,
     addressRegion: SITE.region,
+    postalCode,
     addressCountry: SITE.country,
   };
 }
@@ -78,7 +86,8 @@ export function businessSchema(): Record<string, unknown> {
       contactType: 'customer service',
       areaServed: SITE.country,
     })),
-    address: postalAddress(SITE.office.lines),
+    address: postalAddress(SITE.office),
+    openingHoursSpecification: OPENING_HOURS,
     department: {
       '@type': 'HomeAndConstructionBusiness',
       '@id': `${base}/#factory`,
@@ -86,7 +95,8 @@ export function businessSchema(): Record<string, unknown> {
       url: `${base}/contact/`,
       image: imageUrl(MEDIA.ogImage.src),
       telephone: SITE.phones[0].tel,
-      address: postalAddress(SITE.factory.lines),
+      address: postalAddress(SITE.factory),
+      openingHoursSpecification: OPENING_HOURS,
     },
     areaServed: SITE.areasServed.map((name) => ({ '@type': 'City', name })),
     knowsAbout: [
