@@ -15,7 +15,7 @@ export const SITE = {
   name: 'SBS PROJECTS',
   tagline: 'Interiors · Furniture · Turnkey',
   /** Public website address — used for canonical links, sitemap and social previews. */
-  url: 'https://harshadinfodev.github.io/SBS-Projects-Website', // Change to your own domain when you have one
+  url: 'https://sbsprojects.in',
   city: 'Ahmedabad',
   region: 'Gujarat',
   country: 'IN',

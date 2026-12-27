@@ -3,7 +3,7 @@
 Premium website for **SBS PROJECTS** (interior design, furniture and turnkey projects, Ahmedabad).
 Built with **Angular 22** (standalone components, signals, zoneless, SCSS), prerendered to static HTML for speed and SEO.
 
-**Live site:** https://harshadinfodev.github.io/SBS-Projects-Website/
+**Live site:** https://sbsprojects.in/
 
 ---
 
@@ -52,7 +52,7 @@ Until a key is added, the form validates the details and opens WhatsApp (to +91 
 
 ## SEO
 - Every page sets its own title, description, canonical URL, social preview and structured data in its `.ts` file (search for `SeoService`).
-- **Google Search Console:** choose "URL prefix" → `https://harshadinfodev.github.io/SBS-Projects-Website/` → "HTML tag" method; paste only the code into `googleSiteVerification` in `site.config.ts`, push, then click Verify.
+- **Google Search Console:** choose "URL prefix" → `https://sbsprojects.in/` → "HTML tag" method; paste only the code into `googleSiteVerification` in `site.config.ts`, push, then click Verify.
 - **Service areas:** list only the areas you really serve in `areasServed` (`site.config.ts`).
 - **Guides:** add articles in `src/app/data/articles.data.ts` and add each new URL to `public/sitemap.xml`.
 - **Photos for SEO:** name real photo files descriptively, e.g. `3bhk-living-room-chandlodiya-ahmedabad.jpg`, and write an honest `alt` describing the photo.
@@ -117,12 +117,27 @@ Every push to `main` builds and deploys to GitHub Pages via `.github/workflows/d
 The commit that is live is named in the latest message on the `gh-pages` branch ("Deploy site <commit>"). After each deploy, `.github/workflows/live-check.yml` tests the live site (see Checks).
 
 To move to Netlify or Vercel later: build command `npx ng build`, publish directory `dist/sbs-projects-website/browser`.
-When you get a custom domain, update `SITE.url` in `site.config.ts`, `public/robots.txt` and `public/sitemap.xml`.
+### Domain
+The site lives at **sbsprojects.in**, set by `public/CNAME`. Do not delete that file: each deploy replaces the whole `gh-pages` branch, so without it the domain would be disconnected. GitHub Pages redirects `www.sbsprojects.in` and the old `harshadinfodev.github.io/SBS-Projects-Website/` address to it.
+
+DNS records at the domain registrar:
+
+| Type | Name | Value |
+| --- | --- | --- |
+| A | `@` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (four records) |
+| AAAA | `@` | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` (four records) |
+| CNAME | `www` | `harshadinfodev.github.io` |
+
+Keep "Enforce HTTPS" ticked in the repository's Settings → Pages. To use a different domain, change `public/CNAME`, `SITE.url` in `site.config.ts`, `public/robots.txt`, `public/sitemap.xml` and the address in `.github/workflows/live-check.yml`.
 
 ## Checks
 `tools/qa/site_check.py` opens every page at desktop, tablet and phone sizes. It checks layout, images, console errors, navigation, the homepage walk (live 3D, finish swatches, fallback images, reduced motion), the enquiry form, planner, gallery, FAQs, the 404 page and the mobile menu. It never sends an enquiry.
 
 **On the live site:** the "Live site check" workflow runs it after each deploy in Chromium, Firefox and WebKit. To run it by hand: Actions → Live site check → Run workflow. Screenshots are attached to each run.
+
+The same workflow runs `tools/qa/domain_check.py`: certificate, redirects (http, www and the old GitHub address), sitemap, canonical links and the 404 status.
+
+**On a pull request:** the "Pull request check" workflow builds the site and runs `site_check.py` on that build in the same three browsers, before anything goes live.
 
 **On your computer:**
 ```bash
