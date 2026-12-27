@@ -80,7 +80,10 @@
         <li>{{ k }}</li>
       }
     </ul>
-    <a routerLink="/services" fragment="furniture" class="link-underline">See our furniture service</a>
+    <div class="factory__links">
+      <a routerLink="/services/modular-kitchen-ahmedabad" class="link-underline">Modular kitchens</a>
+      <a routerLink="/services/wardrobes-custom-furniture-ahmedabad" class="link-underline">Wardrobes and furniture</a>
+    </div>
   </div>
   <div class="factory__small" appReveal><app-picture [image]="renders.bedroomWardrobe" sizes="(max-width: 900px) 60vw, 26vw" /></div>
 </section>

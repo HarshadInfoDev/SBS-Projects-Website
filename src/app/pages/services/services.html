@@ -53,6 +53,12 @@
 <section class="container section faq" aria-labelledby="faq-title">
   <div class="faq__side">
     <h2 class="h2" id="faq-title">Questions we are often asked</h2>
+    <h3 class="faq__guides">Our services in detail</h3>
+    <ul>
+      @for (l of serviceLinks; track l.path) {
+        <li><a [routerLink]="l.path">{{ l.label }}</a></li>
+      }
+    </ul>
     <h3 class="faq__guides">Planning guides</h3>
     <ul>
       <li><a routerLink="/ideas/interior-design-budget-guide">How an interior quote is built</a></li>

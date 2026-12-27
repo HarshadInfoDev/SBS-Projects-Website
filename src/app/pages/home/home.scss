@@ -176,6 +176,12 @@
   }
 }
 
+.factory__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+
 // Portfolio plates, staggered
 .work {
   padding-top: 0;

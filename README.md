@@ -17,6 +17,7 @@ All business content lives in `src/app/data/`. Edit a file, push to `main`, and 
 | **All photos and videos** (services, projects, gallery, banners, YouTube link) | `media.config.ts` |
 | Homepage walk: room text, points of interest, finish swatches | `walkthrough.data.ts` |
 | Services | `services.data.ts` |
+| A page per service, and the Gota and Chandlodiya page (`/services/…/`) | `service-pages.data.ts`, links in `service-links.ts` |
 | Projects / portfolio (name, type, year, area, featured) | `projects.data.ts` |
 | Design concepts (3D rooms on the Projects page) | `concepts.data.ts` |
 | Questions and answers (Services page) | `faqs.data.ts` |
@@ -84,7 +85,7 @@ python tools/scene/web_images.py /tmp/stills public/images/renders
 ```
 
 ## Features
-- Pages: Home, About, Services, Projects (with a page per room), Gallery, Contact, Ideas and guides (+ 404). The old `/packages/` address redirects to Contact.
+- Pages: Home, About, Services (with a page per service), Projects (with a page per room), Gallery, Contact, Ideas and guides (+ 404). The old `/packages/` address redirects to Contact.
 - Scroll-driven 3D walk with points of interest and finishes to try on
 - Large-plate portfolio whose images grow into the project page (browser view transitions)
 - Gallery filters, full-screen viewer (keyboard and swipe), FAQ accordion, drawing-to-room comparison slider

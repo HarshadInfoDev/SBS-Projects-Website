@@ -47,6 +47,8 @@ export const SITE = {
     lines: ['F.F. 18, Goteswar Estate', 'Nr. Gota Railway Crossing, Gota, Ahmedabad'],
     postalCode: '382481',
     mapQuery: 'Goteswar Estate Gota Ahmedabad',
+    /** Exact spot, the same as the pin on the Google Business Profile. */
+    geo: { latitude: 23.08988, longitude: 72.54063 },
   },
 
   /** The same hours for search engines (24-hour clock). Change both together, and the Google Business Profile. */

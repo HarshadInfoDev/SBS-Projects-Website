@@ -2,7 +2,7 @@ import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { MEDIA } from '../data/media.config';
 import { SERVICES } from '../data/services.data';
-import { SITE, isRealProfile } from '../data/site.config';
+import { SITE, isRealProfile, mapLink } from '../data/site.config';
 import { isStockPhoto } from './image-loader';
 
 export interface Crumb {
@@ -86,17 +86,16 @@ export function businessSchema(): Record<string, unknown> {
       contactType: 'customer service',
       areaServed: SITE.country,
     })),
-    address: postalAddress(SITE.office),
+    // The factory is the address on the Google Business Profile and the directories, so it leads here too.
+    address: postalAddress(SITE.factory),
+    geo: { '@type': 'GeoCoordinates', ...SITE.factory.geo },
+    hasMap: mapLink(`${SITE.factory.geo.latitude},${SITE.factory.geo.longitude}`),
     openingHoursSpecification: OPENING_HOURS,
-    department: {
-      '@type': 'HomeAndConstructionBusiness',
-      '@id': `${base}/#factory`,
-      name: `${SITE.searchName} Furniture Factory`,
-      url: `${base}/contact/`,
-      image: imageUrl(MEDIA.ogImage.src),
-      telephone: SITE.phones[0].tel,
-      address: postalAddress(SITE.factory),
-      openingHoursSpecification: OPENING_HOURS,
+    location: {
+      '@type': 'Place',
+      '@id': `${base}/#office`,
+      name: `${SITE.searchName} office`,
+      address: postalAddress(SITE.office),
     },
     areaServed: SITE.areasServed.map((name) => ({ '@type': 'City', name })),
     knowsAbout: [

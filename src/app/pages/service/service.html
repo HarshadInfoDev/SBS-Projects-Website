@@ -1,0 +1,67 @@
+@if (page(); as p) {
+  <app-page-hero
+    [title]="p.title"
+    [crumb]="p.name"
+    [parent]="{ label: 'Services', path: '/services' }"
+    [image]="p.image"
+    [compact]="true"
+  />
+
+  <article class="container section article">
+    <aside class="article__side">
+      <p>Call <a [href]="'tel:' + site.phones[0].tel">{{ site.phones[0].display }}</a></p>
+      <p><a [href]="whatsapp()" target="_blank" rel="noopener">Ask on WhatsApp</a></p>
+      <p><a routerLink="/contact" [queryParams]="{ type: p.enquiryType }">Send an enquiry</a></p>
+    </aside>
+
+    <div class="article__body">
+      <p class="article__intro">{{ p.intro }}</p>
+
+      @for (s of p.sections; track s.heading) {
+        <section class="article__section">
+          <h2>{{ s.heading }}</h2>
+          @if (s.list?.length) {
+            <ul>
+              @for (item of s.list; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+          @for (text of s.paragraphs ?? []; track $index) {
+            <p>{{ text }}</p>
+          }
+        </section>
+      }
+
+      <section class="article__section" aria-labelledby="faq-title">
+        <h2 id="faq-title">Common questions</h2>
+        <app-accordion [items]="p.faqs" />
+      </section>
+
+      <aside class="article__next" aria-labelledby="next-title">
+        <h2 id="next-title">Where to go next</h2>
+        <ul>
+          @for (r of p.related; track r.path) {
+            <li><a [routerLink]="r.path">{{ r.label }}</a></li>
+          }
+        </ul>
+      </aside>
+    </div>
+  </article>
+
+  <section class="band-beige" aria-labelledby="more-title">
+    <div class="container section--sm more">
+      <h2 class="h2 h2--md" id="more-title">More services</h2>
+      <ul class="more__list">
+        @for (o of others(); track o.path) {
+          <li><a class="h3" [routerLink]="o.path">{{ o.label }}</a></li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <app-cta-band title="Tell us about your space and we will plan a site visit." tone="dark">
+    <a routerLink="/contact" [queryParams]="{ type: p.enquiryType }" class="btn btn--gold">Book a site visit</a>
+    <a [href]="'tel:' + site.phones[0].tel" class="link-underline">Call {{ site.phones[0].display }}</a>
+  </app-cta-band>
+}

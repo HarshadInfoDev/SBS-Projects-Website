@@ -4,6 +4,7 @@ import { BUSINESS_ID, SeoService, absoluteUrl } from '../../core/seo.service';
 import { PROCESS_STEPS } from '../../data/content.data';
 import { FAQS } from '../../data/faqs.data';
 import { MEDIA } from '../../data/media.config';
+import { SERVICE_LINKS } from '../../data/service-links';
 import { SERVICES } from '../../data/services.data';
 import { SITE, whatsappLink } from '../../data/site.config';
 import { Accordion } from '../../shared/components/accordion/accordion';
@@ -36,6 +37,7 @@ export class ServicesPage {
   }));
   protected readonly steps = PROCESS_STEPS;
   protected readonly faqs = FAQS;
+  protected readonly serviceLinks = SERVICE_LINKS;
 
   constructor() {
     inject(SeoService).set({

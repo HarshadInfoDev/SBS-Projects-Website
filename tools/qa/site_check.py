@@ -12,7 +12,7 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4300'
 OUT = os.environ.get('QA_OUT', 'qa-output')
 ENGINE = os.environ.get('BROWSER', 'chromium')
 os.makedirs(OUT, exist_ok=True)
-PAGES = ['/', '/about/', '/services/', '/projects/', '/projects/living-room-jaali-light/', '/projects/stone-and-teak-kitchen/', '/projects/quiet-bedroom/', '/projects/home-study-workspace/', '/gallery/', '/contact/', '/ideas/', '/ideas/2bhk-3bhk-interior-design-ahmedabad/', '/ideas/modular-kitchen-design-guide/', '/ideas/interior-design-budget-guide/', '/ideas/office-interior-design-checklist/']
+PAGES = ['/', '/about/', '/services/', '/services/modular-kitchen-ahmedabad/', '/services/wardrobes-custom-furniture-ahmedabad/', '/services/office-shop-interiors-ahmedabad/', '/services/turnkey-interiors-ahmedabad/', '/services/interior-designer-gota-chandlodiya/', '/projects/', '/projects/living-room-jaali-light/', '/projects/stone-and-teak-kitchen/', '/projects/quiet-bedroom/', '/projects/home-study-workspace/', '/gallery/', '/contact/', '/ideas/', '/ideas/2bhk-3bhk-interior-design-ahmedabad/', '/ideas/modular-kitchen-design-guide/', '/ideas/interior-design-budget-guide/', '/ideas/office-interior-design-checklist/']
 VIEWS = {'desktop': (1440, 900), 'tablet': (834, 1112), 'mobile': (390, 844)}
 results = []
 
@@ -265,6 +265,15 @@ with sync_playwright() as p:
     btns.nth(2).click(); page.wait_for_timeout(200)
     ok('FAQ opens item 3', btns.nth(2).get_attribute('aria-expanded') == 'true' and btns.nth(0).get_attribute('aria-expanded') == 'false')
 
+    # a service in detail
+    page.goto(BASE + '/services/', wait_until='networkidle')
+    page.locator('.faq__side a', has_text='Modular kitchens').click(); page.wait_for_timeout(700)
+    ok('service page opens from Services', '/services/modular-kitchen-ahmedabad' in page.url and 'Modular kitchens' in page.locator('h1').inner_text(), page.url)
+    page.locator('.more__list a', has_text='Wardrobes').click(); page.wait_for_timeout(700)
+    ok('next service updates page and title', 'Wardrobes' in page.locator('h1').inner_text() and 'Wardrobes' in page.title(), page.title())
+    page.locator('.article__side a', has_text='Send an enquiry').click(); page.wait_for_timeout(700)
+    ok('service page enquiry presets type', page.input_value('#contact-type') == 'Furniture', page.url)
+
     # services enquire → contact type preset
     page.goto(BASE + '/services/', wait_until='networkidle')
     page.locator('#furniture a', has_text='Enquire now').click(); page.wait_for_timeout(400)
@@ -283,6 +292,7 @@ with sync_playwright() as p:
     ok('guide has next-step links', page.locator('.article__next a').count() >= 2)
     page.locator('.more__list a').first.click(); page.wait_for_timeout(500)
     ok('more guides navigates', '/ideas/' in page.url and '2bhk' not in page.url, page.url)
+    ok('next guide updates title and canonical', '2BHK' not in page.title() and '2bhk' not in page.locator('link[rel=canonical]').get_attribute('href'), page.title())
     ok('internal links end with /', page.evaluate("[...document.querySelectorAll('a[href^=\"/\"]')].every(a => a.getAttribute('href').endsWith('/') || a.getAttribute('href').includes('#') || a.getAttribute('href').includes('?'))"))
 
     # 404
