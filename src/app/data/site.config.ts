@@ -73,7 +73,7 @@ export const SITE = {
    * Google Search Console verification: paste ONLY the code from the HTML-tag method
    * (the value inside content="…"), then push. Leave '' if verifying another way.
    */
-  googleSiteVerification: '', // [TO ADD]
+  googleSiteVerification: '-CpW58UHLB9FZYetIpYYriznG7NmsZFhoyls0345CPw', // keep: removing it ends the verification
 
   stats: {
     projects: '[XX]+',
